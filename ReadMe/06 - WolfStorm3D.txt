@@ -1,0 +1,406 @@
+
+
+📋 Containers da Janela (wfWindow)
+O arquivo também define os containers estruturais disponíveis numa janela:
+
+Container           Obrigatório                             Status
+.padding            ❌ Não implementado                     Padding
+head                ⚪ opcional ✅
+foot                ⚪ opcional ✅
+body                🔴 obrigatório ✅
+body3d              ⚪ opcional  ✅
+sidebarLeft         ⚪ opcional ✅
+sidebarRight        ⚪ opcional ✅
+dropdown            ⚪ opcional ✅
+layer               ⚪ opcional ✅
+div                 ⚪ opcional ✅
+
+
+📄 Documentação — WolfStorm3DATT.h
+Este arquivo contém os comandos de atributos 3D da DSL WolfStorm (macros que aplicam propriedades Vulkan, Wayland, OpenGL e eventos 3D aos elementos).
+🎮 Macros de Atributos 3D (comandos principais)
+vkATT(...)
+Define atributos Vulkan do elemento 3D (shaders, pipelines, buffers, etc).
+
+
+vkATT(.shader = "meu_shader.spv", .pipeline = "main");
+
+Atributos disponíveis:
+Atributo
+Status
+Descrição
+.shader
+✅ OK
+Shader SPIR-V
+.pipeline
+✅ OK
+Pipeline gráfico
+.pipeline_layout
+✅ OK
+Layout do pipeline
+.descriptor_set
+✅ OK
+Descriptor set
+.descriptor_pool
+✅ OK
+Pool de descriptors
+.push_constant
+✅ OK
+Push constants
+.viewport
+✅ OK
+Viewport dinâmico
+.scissor
+✅ OK
+Scissor dinâmico
+.vertex_buffer
+✅ OK
+Vertex buffer
+.framebuffer
+✅ OK
+Framebuffer
+.render_pass
+✅ OK
+Render pass
+.swapchain
+✅ OK
+Swapchain
+.image
+✅ OK
+Image
+.image_view
+✅ OK
+Image view
+.sampler
+✅ OK
+Sampler
+.fence
+✅ OK
+Fence in-flight
+.semaphore
+✅ OK
+Semaphores
+.command_buffer
+✅ OK
+Command buffer
+.command_pool
+✅ OK
+Command pool
+.queue
+✅ OK
+Queue gráfica
+.instance
+✅ OK
+VkInstance
+.device
+✅ OK
+VkDevice
+.physical_device
+✅ OK
+VkPhysicalDevice
+.surface
+✅ OK
+VkSurfaceKHR
+.format
+✅ OK
+B8G8R8A8_SRGB
+.extent
+✅ OK
+Extent dinâmico
+.present_mode
+⚠️ Não testado
+FIFO (padrão)
+.sample_count
+❌ Não implementado
+Multisampling
+.depth_buffer
+❌ Não implementado
+Buffer de profundidade
+.stencil_buffer
+❌ Não implementado
+Buffer de stencil
+.compute_pipeline
+❌ Não implementado
+Pipeline de compute
+.ray_tracing
+❌ Não implementado
+Ray tracing
+.mesh_shader
+❌ Não implementado
+Mesh shader
+
+wlATT(...)
+Define atributos Wayland do elemento 3D (surfaces, toplevels, input, etc).
+
+Atributos disponíveis:
+Atributo
+Status
+Descrição
+.surface
+✅ OK
+wl_surface criada
+.xdg_toplevel
+✅ OK
+xdg_toplevel
+.xdg_surface
+✅ OK
+xdg_surface
+.xdg_wm_base
+✅ OK
+xdg_wm_base
+.compositor
+✅ OK
+wl_compositor
+.registry
+✅ OK
+wl_registry
+.display
+✅ OK
+wl_display
+.seat
+✅ OK
+wl_seat
+.pointer
+✅ OK
+wl_pointer
+.keyboard
+✅ OK
+wl_keyboard
+.width
+✅ OK
+Largura da janela
+.height
+✅ OK
+Altura da janela
+.xdg_positioner
+⚠️ Não testado
+Posicionador xdg
+.anchor
+⚠️ Não testado
+Âncora
+.offset_x
+⚠️ Não testado
+Offset X
+.offset_y
+⚠️ Não testado
+Offset Y
+.xdg_role
+❌ Não implementado
+Papel xdg
+.input_region
+❌ Não implementado
+Região de input
+.opaque_region
+❌ Não implementado
+Região opaca
+.buffer_scale
+❌ Não implementado
+Escala de buffer (HiDPI)
+.buffer_transform
+❌ Não implementado
+Transformação de buffer
+.frame_callback
+❌ Não implementado
+Frame callback (vsync)
+.touch
+❌ Não implementado
+wl_touch
+.data_device
+❌ Não implementado
+Clipboard/drag-drop
+.viewporter
+❌ Não implementado
+Viewporter
+.decoration
+❌ Não implementado
+Decoração de janela
+
+
+wfscript3dATT(...)
+Define eventos WFscript3D (JS-like para 3D) do elemento.
+
+wfscript3dATT(.on3d_click = "rotacionar_cubo")
+
+Atributos disponíveis:
+Atributo
+Status
+Descrição
+.on3d_click
+❌ Não implementado
+Clique no objeto 3D
+.on3d_dblclick
+❌ Não implementado
+Duplo clique
+.on3d_mousedown
+❌ Não implementado
+Mouse pressionado
+.on3d_mouseup
+❌ Não implementado
+Mouse solto
+.on3d_mousemove
+❌ Não implementado
+Mouse em movimento
+.on3d_rotate
+❌ Não implementado
+Rotação
+.on3d_scale
+❌ Não implementado
+Escala
+.on3d_translate
+❌ Não implementado
+Translação
+.on3d_collision
+❌ Não implementado
+Colisão
+.on3d_enter
+❌ Não implementado
+Entrada na área
+.on3d_leave
+❌ Não implementado
+Saída da área
+.on3d_hover
+❌ Não implementado
+Hover
+.on3d_pick
+❌ Não implementado
+Seleção (pick)
+.on3d_unpick
+❌ Não implementado
+Deseleção
+.on3d_transform
+❌ Não implementado
+Transformação
+.on3d_animate
+❌ Não implementado
+Animação
+.on3d_physics
+❌ Não implementado
+Física
+.on3d_light
+❌ Não implementado
+Luz
+.on3d_camera
+❌ Não implementado
+Câmera
+.on3d_material
+❌ Não implementado
+Material
+.on3d_texture
+❌ Não implementado
+Textura
+.on3d_shader
+❌ Não implementado
+Shader
+.on3d_render
+❌ Não implementado
+Render
+.on3d_update
+❌ Não implementado
+Update
+.custom3d
+❌ Não implementado
+Evento 3D customizado
+---------------
+---------------
+---------------
+glATT(...)
+Define atributos OpenGL do elemento 3D.
+
+⚠️ OpenGL não está disponível no Plano Tartaruga — todos os atributos são ignorados com log.
+Atributos disponíveis (todos 🔌 indisponíveis):
+Atributo
+Status
+Descrição
+.shader_gl
+🔌 Backend indisponível
+Shader GLSL
+.program
+🔌 Backend indisponível
+Programa
+.uniform
+🔌 Backend indisponível
+Uniform
+.vao
+🔌 Backend indisponível
+Vertex Array Object
+.vbo
+🔌 Backend indisponível
+Vertex Buffer Object
+.texture
+🔌 Backend indisponível
+Textura
+.framebuffer_gl
+🔌 Backend indisponível
+Framebuffer
+.renderbuffer
+🔌 Backend indisponível
+Renderbuffer
+.blend_mode
+🔌 Backend indisponível
+Modo de blend
+.depth_test
+🔌 Backend indisponível
+Teste de profundidade
+.cull_face
+🔌 Backend indisponível
+Culling
+.stencil_test
+🔌 Backend indisponível
+Teste de stencil
+.scissor_test
+🔌 Backend indisponível
+Scissor test
+.viewport_gl
+🔌 Backend indisponível
+Viewport
+.clear_color
+🔌 Backend indisponível
+Cor de clear
+.clear_depth
+🔌 Backend indisponível
+Profundidade de clear
+
+---------------
+---------------
+---------------
+
+📋 Containers 3D (referência)
+O arquivo também define os containers estruturais 3D disponíveis:
+Container
+Obrigatório
+Status
+body3d
+⚪ opcional
+✅ Implementado
+mesh
+⚪ opcional
+❌ Futuro
+light3d
+⚪ opcional
+❌ Futuro
+camera3d
+⚪ opcional
+❌ Futuro
+material3d
+⚪ opcional
+❌ Futuro
+
+
+🎯 Detecção de Backend
+O arquivo define o enum WfBackendType para identificar o backend ativo:
+Valor
+Descrição
+WF_BACKEND_NONE
+Nenhum
+WF_BACKEND_VULKAN
+Vulkan
+WF_BACKEND_WAYLAND
+Wayland
+WF_BACKEND_OPENGL
+OpenGL
+WF_BACKEND_MIXED
+Misto (Vulkan + Wayland)
+
+
+
+

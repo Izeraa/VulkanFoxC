@@ -1,0 +1,12 @@
+[package]
+name = "hare_backend"
+version = "0.1.0"
+edition = "2021"
+description = "🐇 Backend dinâmico do Filebox — substitui GLib/GObject"
+
+[lib]
+name = "hare_backend"
+crate-type = ["cdylib", "rlib"]   # cdylib = .so para dlopen; rlib = uso interno
+
+[dependencies]
+# Zero dependências. Tudo nativo.

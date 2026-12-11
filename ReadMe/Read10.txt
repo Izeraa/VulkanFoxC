@@ -1,0 +1,350 @@
+🐺⚡ O que é o WolfStorm?
+WolfStorm é uma linguagem declarativa HTML-like criada para construir interfaces gráficas (UI) em aplicações Linux usando Wayland + Vulkan.
+🎯 Conceito Central
+┌─────────────────────────────────────────────────────────────┐
+│  🐺 WolfStorm DSL (HTML-like)                               │
+│  ↓                                                          │
+│  🌳 WolfTree (árvore DOM-like)                              │
+│  ↓                                                          │
+│  🔄 WolfTranslate (traduz para .txt)                        │
+│  ↓                                                          │
+│  📄 FrontEnd_Vulkan.txt   ← schema de elementos             │
+│  📄 FrontEnd_Wayland.txt  ← handlers de eventos             │
+│  ↓                                                          │
+│  🐹 Engine Hamster (runtime)                                │
+│  ↓                                                          │
+│  🖥️  Janela gráfica real (Wayland + Vulkan)                 │
+└─────────────────────────────────────────────────────────────┘
+
+❌ O que o WolfStorm NÃO é:
+❌ Não é backend (não faz lógica de negócio)
+❌ Não é CSS completo (tem atributos CSS-like, mas não é CSS)
+❌ Não é linguagem de terminal (terminal é só para logs de erro)
+❌ Não é engine gráfica (quem renderiza é o Hamster)
+❌ Não é JavaScript (tem eventos JS-like, mas não executa JS)
+
+✅ O que o WolfStorm É:
+✅ Linguagem HTML-like para descrever janelas
+✅ Árvore DOM-like (pai/filho, como HTML)
+✅ Atributos CSS-like (cores, fontes, tamanhos)
+✅ Eventos JS-like (onclick, onhover, etc.)
+✅ Tradutor para Vulkan/Wayland via .txt
+✅ Organizador por camadas (210 camadas)
+
+📁 Os 11 Arquivos e suas Responsabilidades
+
+1. 📋 WolfStormTypes.h — BASE (tipos e constantes)
+Responsabilidade: Definir todos os tipos, constantes e estruturas da DSL.
+Contém:
+✅ Constantes (WF_MAX_CHILDREN, WF_MAX_TEXT, etc.)
+✅ Camadas (WF_L2D_CHROME, WF_L2D_ELEMENT, etc.)
+✅ Enums (WfElemType, WfAttStatus, WfWindowMode)
+✅ Structs base (WfElementBase, wfHtmlATT, WFStyleATT, etc.)
+✅ Structs de elementos (WfButton, wfText, WfInput, WfGrid, etc.)
+✅ Struct wfWindow (raiz da árvore — BACKEND INTERNO)
+✅ Matriz WF_STATUS (tracking do que funciona/não)
+Dependências: Nenhuma (é a base)
+
+2. 🎨 WolfStorm2DATT.h — Atributos 2D
+Responsabilidade: Sistema de atributos 2D (HTML, CSS, WFscript).
+Contém:
+✅ Arrays de status: WF_HTML_ATT_STATUS, WF_CSS_ATT_STATUS, WF_WFSCRIPT_ATT_STATUS
+✅ Macros de atributos: htmlATT(), styleATT(), scriptATT(), waylandATT(), vulkanATT()
+✅ Atalhos: ID(), TEXT(), BG(), COLOR(), ONCLICK(), etc.
+✅ Funções de validação: wf_att_find_(), wf_att_check_()
+✅ Funções de dump: wf_att_dump(), wf_att_dump_all_2d()
+✅ Containers da janela: WF_WINDOW_CONTAINERS
+Dependências: WolfStormTypes.h
+
+3. 🎮 WolfStorm3DATT.h — Atributos 3D
+Responsabilidade: Sistema de atributos 3D (Vulkan, Wayland, WFscript3D, OpenGL placeholder).
+Contém:
+✅ Struct WFscript3D (callbacks 3D: on3d_click, on3d_rotate, etc.)
+✅ Macros: vkATT(), wlATT(), glATT()
+✅ Arrays de status: WF_VK_ATT_STATUS, WF_WL_ATT_STATUS, WF_WFSCRIPT3D_ATT_STATUS, WF_GL_ATT_STATUS
+✅ Containers 3D: WF_3D_CONTAINERS
+✅ Detecção de backend: WfBackendType
+Dependências: WolfStormTypes.h, WolfStorm2DATT.h
+
+4. 🖼️ WolfStormDSL.h — Elementos 2D (macros 🍇 Uva)
+Responsabilidade: Macros declarativas para criar elementos 2D.
+Contém:
+✅ Macros de containers: head(), foot(), body(), sidebar(), dropdown(), hamburger(), layer(), divbox()
+✅ Macros de elementos simples: button(), text(), message()
+✅ Macros de formulários: input(), checkbox(), radio(), slider(), select(), toggle(), progress(), spinner()
+✅ Macros de multimídia: image(), canvas(), video(), audio()
+✅ Macros de layout: Layout_Grid(), Layout_Flex(), Layout_Scroll(), Layout_Tabs()
+✅ Arrays de status: WF_DSL_ELEM_STATUS, WF_DSL_ELEMENTS
+✅ Funções de dump: wf_dsl_elem_dump(), wf_dsl_status_dump()
+Dependências: WolfStormTypes.h, WolfStorm2DATT.h
+
+5. 🎮 WolfStormDSL3D.h — Elementos 3D (macros 🍇 Uva)
+Responsabilidade: Macros declarativas para criar elementos 3D.
+Contém:
+✅ Macros: body3d(), mesh(), light3d(), camera3d(), material3d()
+✅ Arrays de status: WF_DSL3D_ELEM_STATUS, WF_DSL3D_ELEMENTS
+✅ Funções de dump: wf_dsl3d_elem_dump(), wf_dsl3d_status_dump()
+Dependências: WolfStormTypes.h, WolfStorm3DATT.h
+
+6. 🌳 WolfTree.h — Núcleo da árvore (validação)
+Responsabilidade: Validar a árvore da DSL e gerar relatórios.
+Contém:
+✅ Struct WfTreeReport (contadores de todos os elementos)
+✅ Função wf_tree_validate() — valida a árvore
+✅ Função wf_tree_print() — imprime a árvore (debug)
+✅ Função wf_tree_print_report() — imprime o relatório
+✅ Função wf_count_base_() — contagem recursiva
+✅ Função wf_type_name_() — nomes dos elementos
+Dependências: WolfStormTypes.h
+⚠️ ATENÇÃO: Este arquivo ainda tem bugs no seu sistema (dependência circular, campos inexistentes). Precisa ser substituído pela versão corrigida.
+
+7. 🔧 WolfStormAPI.h — Declarações da API
+Responsabilidade: Declarar todas as funções públicas da DSL.
+Contém:
+✅ Macros de log: WF_API_LOG_WARN, WF_API_LOG_ERROR, WF_API_LOG_INFO
+✅ Declarações de inicialização: wf_window_init(), wf_head_init(), wf_body_init(), etc.
+✅ Declarações de formulários: wf_input_init(), wf_checkbox_init(), etc.
+✅ Declarações de multimídia: wf_image_init(), wf_canvas_init(), etc.
+✅ Declarações de layout: wf_grid_init(), wf_flex_init(), etc.
+✅ Declarações de WFscript: wf_script_set_onclick(), etc.
+✅ Declarações auxiliares: wf_tree_free(), wf_elem_type_name(), etc.
+Dependências: WolfStormTypes.h, WolfStormDSL.h, WolfStormDSL3D.h
+
+8. ⚙️ WolfStormBackend.c — Implementação
+Responsabilidade: Implementar todas as funções declaradas em WolfStormAPI.h.
+Contém:
+✅ Helpers internos: wf_base_init_(), wf_safe_free_(), wf_free_base_()
+✅ Implementação de wf_window_init()
+✅ Implementação de todas as funções wf_*_init()
+✅ Implementação de wf_script_set_*()
+✅ Implementação de wf_tree_free() (com wf_safe_free_ para não dar free() em estáticos)
+✅ Implementação de wf_elem_type_name(), wf_policy_3d_name(), wf_mode_name()
+Dependências: WolfStormAPI.h
+
+9. 🐺 WolfStorm.h — Master Header
+Responsabilidade: Incluir todos os outros headers na ordem correta.
+Contém:
+✅ Includes na ordem:
+WolfStormTypes.h
+WolfStorm2DATT.h
+WolfStorm3DATT.h
+WolfStormDSL.h
+WolfStormDSL3D.h
+WolfTree.h
+WolfStormAPI.h
+✅ Implementação single-header (se WOLFSTORM_IMPLEMENTATION definido)
+✅ Função wolfstorm_status() — dump completo
+Dependências: Todos os outros arquivos
+
+10. 🔄 WolfTranslate.h — Tradução para .txt
+Responsabilidade: Traduzir a árvore da DSL em arquivos .txt leves.
+Contém:
+✅ Função wft_translate() — traduz tudo
+✅ Função wft_write_vulkan() — gera FrontEnd_Vulkan.txt
+✅ Função wft_write_wayland() — gera FrontEnd_Wayland.txt
+✅ Helpers: wft_write_attributes(), wft_write_element(), wft_write_callbacks_recursive()
+Dependências: WolfStormTypes.h
+
+
+
+📜 As 5 Regras do WolfStorm
+
+Regra #1 — UI NUNCA PARA
+Significado: Se algum atributo, elemento ou função falhar, o programa continua rodando. Apenas loga um warning no terminal. Nenhum exit(), abort() ou return -1 no meio do build.
+
+
+// ❌ ERRADO:
+if (!element) {
+    exit(1);  // NUNCA FAÇA ISSO
+}
+
+// ✅ CORRETO:
+if (!element) {
+    fprintf(stderr, "[WolfStorm] ⚠️ elemento NULL (ignorando)\n");
+    return;  // Continua o programa
+}
+
+Regra #2 — wfWindow é BACKEND INTERNO
+Significado: O usuário da DSL não declara wfWindow manualmente.
+O WolfTree cria a árvore automaticamente. O wfWindow existe, mas é invisível para o usuário (é backend).
+
+// ❌ ERRADO (antigo):
+wfWindow win;                    // Usuário declara
+wf_window_init(&win);            // Usuário inicializa
+win.head = &myHeader;            // Usuário manipula
+
+// ✅ CORRETO (novo):
+head(myHeader)                   // Usuário declara elementos
+    htmlATT(.id = "header"),     // diretamente
+END
+// A árvore é criada automaticamente pelo WolfTree
+
+
+Regra #3 — Terminal é SÓ para logs
+
+Significado: O terminal não é a UI. Ele serve apenas para:
+Logs de erro (❌)
+Warnings (⚠️)
+Informações de debug (ℹ️)
+A UI real é a janela gráfica (Wayland + Vulkan).
+
+// ❌ ERRADO:
+printf("Bem-vindo à UI!\n");     // UI no terminal? NÃO!
+
+// ✅ CORRETO:
+fprintf(stderr, "[WolfStorm] ℹ️ árvore inicializada\n");  // Só log
+
+Regra #4 — Formato .txt leve
+# FrontEnd_Vulkan.txt — NÃO embute dados pesados
+Significado: Os arquivos gerados são leves (tipo INI). Não embutem dados pesados ( como todas páginas da Bíblia). O Hamster lê em runtime.
+
+[ELEMENT_1]
+type=button
+id=btn_save
+layer=157
+text=Salvar
+
+Regra #5 — 210 Camadas Organizadas
+Significado: Cada elemento tem uma camada (layer). O modo ativo define quais camadas são renderizadas.
+
+Faixa
+Tipo
+Uso
+1-150
+3D
+Games 3D
+151-200
+2D
+Apps HTML-like (padrão)
+201
+1D
+MiniApp
+202-210
+Light
+LightApps
+
+
+
+🎮 Modos de Ativação :
+
+Função
+Camadas Ativas
+Recursos
+1D_Activate()
+[201]
+Só DataRabbit
+LightAPP_ACTIVATE()
+[202-210]
+Só DataRabbit
+2D_ACTIVATE()
+[151-200]
+100% backend (padrão)
+3D_Activate()
+[1-150]
+100% backend
+3D_EDIT_ACTIVATE()
+[1-200]
+100% backend
+
+Função
+Camadas Ativas
+Recursos
+1D_Activate();
+[201]
+Só DataRabbit
+LightAPP_ACTIVATE()
+[202-210]
+Só DataRabbit
+2D_ACTIVATE()
+[151-200]
+100% backend (padrão)
+3D_Activate()
+[1-150]
+100% backend
+3D_EDIT_ACTIVATE()
+[1-200]
+100% backend
+
+🎨 As 3 Sintaxes da DSL
+
+🍇 Uva Sintaxe (declarativa — principal);
+
+button(myBtn)
+    htmlATT(.id = "btn", .text = "Click"),
+    styleATT(.backgroundColor = "#3b82f6"),
+END
+
+🍅 TomateDSL (procedural)
+
+WfButton btn;
+wf_button_init(&btn);
+strncpy(btn.base.html.id, "btn", sizeof(btn.base.html.id) - 1);
+
+🍌 Banana Sintaxe (designated initializers):
+
+WfButton btn = {
+    .base.type = WF_ELEM_BUTTON,
+    .base.html.id = "btn",
+    .base.layer = WF_L2D_ELEMENT
+};
+
+===================================================================================================
+
+
+11. 🐺 wolf.c — Demo da UI principal
+Responsabilidade: Código-fonte da UI. Compilado como Turtle (ELF).
+Contém:
+✅ Uso das 3 sintaxes (🍇 Uva, 🍅 Tomate, 🍌 Banana)
+✅ Declaração de elementos (head, body, foot, sidebar, buttons, etc.)
+✅ Montagem da árvore
+✅ Validação com wf_tree_validate()
+✅ Tradução com wft_translate()
+✅ Logs de debug
+Dependências: WolfStorm.h, WolfTree.h, WolfTranslate.h
+
+
+📊 Fluxo Completo :
+
+1. wolf.c (usuário escreve DSL)
+   ↓
+2. WolfStorm.h (master header)
+   ↓
+3. WolfStormTypes.h (tipos)
+   ↓
+4. WolfStorm2DATT.h + WolfStorm3DATT.h (atributos)
+   ↓
+5. WolfStormDSL.h + WolfStormDSL3D.h (macros 🍇 Uva)
+   ↓
+6. WolfTree.h (valida a árvore)
+   ↓
+7. WolfStormAPI.h + WolfStormBackend.c (inicializa elementos)
+   ↓
+8. WolfTranslate.h (gera .txt)
+   ↓
+9. FrontEnd_Vulkan.txt + FrontEnd_Wayland.txt
+   ↓
+10. Hamster_Window (engine — futuro)
+    ↓
+11. 🖥️ Janela gráfica real
+
+🎯 Resumo Visual
+
+┌─────────────────────────────────────────────────────────────┐
+│  🐺 WOLFSTORM DSL                                           │
+│  ─────────────────                                          │
+│  Linguagem HTML-like para UI                                │
+│  ↓                                                          │
+│  📋 Types.h      → tipos base                               │
+│  🎨 2DATT.h      → atributos 2D                             │
+│  🎮 3DATT.h      → atributos 3D                             │
+│  🖼️ DSL.h        → elementos 2D (macros)                    │
+│  🎮 DSL3D.h      → elementos 3D (macros)                    │
+│  🌳 Tree.h       → validação da árvore                      │
+│  🔧 API.h        → declarações                              │
+│  ⚙️ Backend.c    → implementação                            │
+│  🐺 WolfStorm.h  → master header                            │
+│  🔄 Translate.h  → traduz para .txt                         │
+│  🐺 wolf.c       → demo (vira Turtle ELF)                   │
+└─────────────────────────────────────────────────────────────┘
+
+

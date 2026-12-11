@@ -1,0 +1,416 @@
+==================================
+🧊 📂 📄
+ARQUITETURA DO PROJETO
+(reflete o ls -R real; arquivos e pastas ocultos omitidos)
+
+Legenda das marcas:
+  [?]     = ainda sem função/posição confirmada
+  [NOVO]  = existe no disco e não estava na versão anterior do documento
+  [LIXO]  = sobra/duplicata/backup (candidato a apagar ou mover)
+
+📁 Ultimate/   ← 🎯 Raiz do projeto (código-fonte)
+│
+├── 📄 build.rs                          ← 🦀 Build system (Rust) — o Maestro
+├── 📄 build_tool                        ← ⚙️  Binário compilado do build.rs
+├── 📄 build.log                         ← 📝 Log da última execução do build
+├── 📄 wolf.c                            ← 🐺 arquivo main screen [0]
+│
+├── 📂 Hamster_Window/                   ← 🐹 Engine principal (C)
+│   │
+│   ├── 📄 Hamster_Types.h               ← 📋 Tipos, constantes, enums
+│   ├── 📄 Hamster_Window.h              ← 🪟 API pública da engine
+│   ├── 📄 Hamster_Window.c              ← 🪟 Contexto + loop principal
+│   │
+│   ├── 📄 Hamster_Wayland.h             ← 🖥️  API Wayland (pública)
+│   ├── 📄 Hamster_Wayland.c             ← 🖥️  Implementação Wayland
+│   ├── 📄 Hamster_Wayland_internal.h    ← 🖥️  Estrutura interna
+│   │
+│   ├── 📄 Hamster_Vulkan.h              ← 🎮 API Vulkan (pública)
+│   ├── 📄 Hamster_Vulkan.c              ← 🎮 Implementação Vulkan
+│   ├── 📄 Hamster_Vulkan_internal.h     ← 🎮 Estrutura interna
+│   │
+│   ├── 📄 Hamster_Parse.h               ← 📖 API de parsing (pública)
+│   ├── 📄 Hamster_Parse.c               ← 📖 Implementação parsing
+│   ├── 📄 Hamster_Parse_internal.h      ← 📖 Estrutura interna
+│   │
+│   ├── 📄 Hamster_Render.h              ← 🎨 API de renderização
+│   ├── 📄 Hamster_Render.c              ← 🎨 Hit-test + upload vértices
+│   │
+│   ├── 📄 Hamster_Input.h               ← ⌨️  API de input (pública)
+│   ├── 📄 Hamster_Input.c               ← ⌨️  Implementação input
+│   │
+│   ├── 📄 Hamster_Gltf.h                ← 🧊 [NOVO] API glTF (pública)
+│   ├── 📄 Hamster_Gltf.c                ← 🧊 [NOVO] Implementação glTF
+│   │                                       [?] confirmar se usa a crate WolfStormGLTF
+│   │
+│   ├── 📄 Hamster_Font.h                ← 🔤 Carregamento TTF (single-header)
+│   ├── 📄 Hamster_Paths.h               ← 🛤️  Sistema de caminhos dinâmicos
+│   ├── 📄 Hamster_Paths.c               ← 🛤️  Implementação /proc/self/exe
+│   ├── 📄 Hamster_EntryPoint.c          ← 🚀 main() da engine
+│   │
+│   ├── 📄 SyntaxHamster.rs              ← 🦀 Módulo Rust: compila a engine → Squirrel
+│   ├── 📄 SyntaxWayland.rs              ← 🦀 Módulo/compilador Rust do Wayland
+│   │
+│   ├── 🗑️  *.bak_fix                    ← [LIXO] Backups de correção (um por arquivo):
+│   │                                       EntryPoint.c, Font.h, Input.c, Input.h,
+│   │                                       Parse.h, Parse_internal.h, Paths.c, Paths.h,
+│   │                                       Render.h, Vulkan_internal.h, Wayland.c,
+│   │                                       Wayland.h, Wayland_internal.h, Window.c, Window.h
+│   │                                       (Gltf.*, Parse.c, Render.c, Types.h, Vulkan.c/.h
+│   │                                        não têm backup)
+│   │
+│   └── 📂 output/                       ← 📦 Saída da compilação da engine
+│       └── 📄 VulkanFox.bin             ← ⚡ BINÁRIO ELF (já gerado)
+│
+├── 📂 Lib_Wolf/                         ← 🐺 DSL WolfStorm
+│   │
+│   │   REGRA DE NOMES: arquivo SEM sufixo = elementos 2D
+│   │                   arquivo COM sufixo 3D = elementos 3D
+│   │
+│   ├── 📄 WolfStorm.h                   ← 🎯 MASTER HEADER (modular)
+│   │                                       Ponto de entrada único. Inclui todos os
+│   │                                       outros na ordem correta [?] (conferir a
+│   │                                       ordem real dentro do arquivo):
+│   │                                       • WolfStormTypes.h        (tipos 2D primeiro)
+│   │                                       • WolfStormTypes3D.h      (tipos 3D)
+│   │                                       • WolfStorm2DATT.h        (atributos 2D)
+│   │                                       • WolfStorm3DATT.h        (atributos 3D)
+│   │                                       • WolfStormStructure.h    (Layers)
+│   │                                       • WolfStormAPI.h          (declarações)
+│   │                                       • WolfStormDSL.h          (macros 2D)
+│   │                                       • WolfStormDSL3D.h        (macros 3D)
+│   │                                       • WolfTree.h / WolfTree3D.h
+│   │                                       • WolfTranslate.h / WolfTranslate3D.h
+│   │                                       • WolfStormBackend.c      (implementação por último)
+│   │
+│   ├── 📄 WolfStormTypes.h              ← 📋 BASE 2D (tipos, constantes, enums)
+│   │                                       • WfElementBase: base comum (type, layer, open,
+│   │                                         children, html, style, script)
+│   │                                       • wfWindow: janela raiz (head, body, foot,
+│   │                                         sidebars, layers)
+│   │                                       • WfButton, wfText, wfMessage, wfDiv: elementos básicos
+│   │                                       • wfHead, wfFoot, wfBody: containers estruturais
+│   │                                       • wfSidebar, wfDropdown, wfHamburger: overlay
+│   │                                       • wfLayer: camada nomeada
+│   │                                       • wfInput, wfCheckbox, wfSlider, ...: formulários
+│   │
+│   ├── 📄 WolfStormTypes3D.h            ← 🧊 BASE 3D (tipos dos elementos 3D)
+│   │                                       • WfMesh, WfLight3D, WfCamera3D, WfMaterial3D
+│   │                                       • wfBody3D (container 3D)
+│   │                                       [?] confirmar se constantes WF_MAX_*, WF_ATTR_*,
+│   │                                           WF_CSS_*, WF_L2D_*, WfAttStatus/WfAttEntry,
+│   │                                           WFStyleATT etc. ficam aqui ou em Types.h
+│   │
+│   ├── 📄 WolfStorm2DATT.h              ← 🎨 Atributos 2D + WFscript
+│   │                                       • Macros: htmlATT, styleATT, scriptATT, waylandATT, vulkanATT
+│   │                                       • Atalhos: ID(), TEXT(), BG(), COLOR(), ONCLICK(), etc.
+│   │                                       • Arrays de status: WF_HTML_ATT_STATUS[], WF_CSS_ATT_STATUS[],
+│   │                                         WF_JS_ATT_STATUS[]
+│   │                                       • Funções: wf_att_find_(), wf_att_check_()
+│   │                                       • Macros: WF_HTML_CHECK, WF_CSS_CHECK, WF_JS_CHECK
+│   │                                       • Dump: wf_att_dump(), wf_att_dump_all_2d()
+│   │                                       • Containers: WF_WINDOW_CONTAINERS[]
+│   │
+│   ├── 📄 WolfStorm3DATT.h              ← 🎮 Atributos 🧊 3D + WFscript3D
+│   │                                       • Macros: vkATT, wlATT, glATT
+│   │                                       • Arrays de status: WF_VK_ATT_STATUS[], WF_WL_ATT_STATUS[],
+│   │                                         WF_GL_ATT_STATUS[]
+│   │                                       • Macros: WF_VK_CHECK, WF_WL_CHECK, WF_GL_CHECK
+│   │                                       • Dump: wf_3d_att_dump(), wf_3d_att_dump_all()
+│   │                                       • Containers 3D: WF_3D_CONTAINERS[]
+│   │                                       • Backend: WfBackendType, wf_backend_name()
+│   │
+│   ├── 📄 WolfStormDSL.h                ← 🖼️  Elementos 2D (🍇 Uva)
+│   │                                       • Macros: head(), foot(), body(), sidebar(), dropdown(),
+│   │                                         hamburger(), layer(), divbox(), button(), text(), message()
+│   │                                       • Arrays: WF_DSL_ELEM_STATUS[], WF_DSL_ELEMENTS[]
+│   │                                       • Validação: wf_dsl_elem_*()
+│   │                                       • Dump: wf_dsl_elem_dump(), wf_dsl_status_dump()
+│   │
+│   ├── 📄 WolfStormDSL3D.h              ← 🎮 Elementos 🧊 3D (🍇 Uva)
+│   │                                       • Macros: body3d(), mesh(), light3d(), camera3d(), material3d()
+│   │                                       • Arrays: WF_DSL3D_ELEM_STATUS[], WF_DSL3D_ELEMENTS[]
+│   │                                       • Validação: wf_dsl3d_elem_*()
+│   │                                       • Dump: wf_dsl3d_elem_dump(), wf_dsl3d_status_dump()
+│   │
+│   ├── 📄 WolfStormStructure.h          ← 🧱 Layers + wft_translate()
+│   │
+│   ├── 📄 WolfStormAPI.h                ← 🔧 API Procedural (🍅 TomateDSL)
+│   │                                       • Declarações: wf_window_init(), wf_head_init(), etc.
+│   │                                       • Declarações: wf_push_button(), wf_push_text(), etc.
+│   │                                       • Declarações: wf_script_set_onclick(), etc. (WFscript)
+│   │                                       • Declaração: wf_tree_free()
+│   │                                       • Auxiliares: wf_elem_type_name(), wf_window_dump(), etc.
+│   │
+│   ├── 📄 WolfStormBackend.c            ← ⚙️  Implementação (single-header)
+│   │                                       • Helper: wf_base_init_()
+│   │                                       • Implementação de todas as wf_*_init()
+│   │                                       • Implementação de wf_push_*()
+│   │                                       • Implementação de wf_script_*() (WFscript)
+│   │                                       • Implementação de wf_tree_free()
+│   │                                       • Implementação de wf_window_dump(), wf_window_validate()
+│   │
+│   ├── 📄 WolfTree.h                    ← 🌳 Validação da árvore 2D
+│   │                                       • wf_tree_validate(), wf_tree_print()
+│   ├── 📄 WolfTree3D.h                  ← 🌳 Validação da árvore 3D
+│   │                                       • wf_tree_validate(), wf_tree_print()
+│   │
+│   ├── 📄 WolfTranslate.h               ← 🔄 Tradução DSL 2D → artefatos
+│   │                                       • wft_translate()
+│   ├── 📄 WolfTranslate3D.h             ← 🔄 Tradução DSL 3D → artefatos
+│   │                                       • wft_translate() para os elementos 3D
+│   │
+│   ├── 📄 SyntaxWolfstorm.rs            ← 🦀 Módulo Rust: wolf.c → FrontEnd_*.txt
+│   │
+│   ├── 📄 Screen_1.c                    ← 📄 [NOVO] [?] Tela de exemplo/teste? (detalhar função)
+│   ├── 📄 Arquivo compactado.zip        ← 🗑️  [LIXO] Zip solto (provavelmente backup)
+│   │
+│   ├── 📂 Output/                       ← 📦 Saída do WolfTranslate
+│   │   ├── 📄 FrontEnd_Vulkan.txt
+│   │   └── 📄 FrontEnd_Wayland.txt
+│   │
+│   └── 📂 OutPut/                       ← 🗑️  [LIXO] Pasta vazia, duplicata de "Output/"
+│                                           (só muda a caixa das letras: OutPut x Output)
+│
+├── 📂 WolfStormGLSL/                    ← 🦓 Crate Rust (shaders SPIR-V)
+│   │
+│   ├── 📄 Cargo.toml                    ← 📦 Configuração do crate
+│   ├── 📄 Cargo.lock                    ← 🔒 Versões travadas das dependências
+│   ├── 📂 target/                       ← 🗑️  Cache de compilação do cargo (debug/release)
+│   │                                       Pode apagar sem medo; é regenerado.
+│   │
+│   ├── 📂 src/
+│   │   ├── 📄 lib.rs                    ← 📚 API principal
+│   │   ├── 📄 main.rs                   ← 🚀 Binário CLI (compila pre-sets)
+│   │   ├── 📄 compiler.rs               ← 🔧 GLSL → SPIR-V (via Naga)
+│   │   ├── 📄 emitter.rs                ← 📝 DSL → GLSL
+│   │   ├── 📄 validator.rs              ← ✅ [NOVO] [?] Validação (detalhar função)
+│   │   └── 📂 presets/
+│   │       └── 📄 mod.rs                ← 🎨 Registro de pre-sets
+│   │
+│   ├── 📂 shaders/                      ← (fica na raiz do crate, NÃO dentro de src/)
+│   │   ├── 📂 base/
+│   │   │   ├── 📄 vertex.glsl           ← 🎨 Vertex shader universal
+│   │   │   └── 📄 button.vert.glsl      ← 🎨 Vertex de botão
+│   │   ├── 📂 presets/
+│   │   │   ├── 📄 button.vert.glsl      ← 🎨 Botão (vertex)
+│   │   │   ├── 📄 button.frag.glsl      ← 🎨 Botão (fragment)
+│   │   │   ├── 📄 text.frag.glsl        ← 🎨 Texto (SDF)
+│   │   │   └── 📄 image.frag.glsl       ← 🎨 Imagem
+│   │   └── 📂 effects/                  ← ✨ Efeitos (vazia por enquanto)
+│   │
+│   ├── 📂 presets/                      ← (vazia por enquanto)
+│   ├── 📂 tests/                        ← 🧪 Testes (vazia por enquanto)
+│   │
+│   ├── 📂 output/                       ← 📦 SPIR-V gerado
+│   │   ├── 📂 base/                     ← (vazia)
+│   │   └── 📂 presets/
+│   │       ├── 📄 button.vert.spv / button.frag.spv
+│   │       ├── 📄 text.vert.spv   / text.frag.spv
+│   │       └── 📄 image.vert.spv  / image.frag.spv
+│   │
+│   └── 📄 Qwen_bash_20261119_*.sh       ← 🗑️  [LIXO] Script sobrando de outra I.A. (pode apagar)
+│
+├── 📂 WolfStormGLTF/                    ← 🧊 [NOVO] Crate Rust: compilador/módulo de glTF 2.0
+│                                           (entrada: .gltf / .glb)
+│   ├── 📄 Cargo.toml
+│   ├── 📄 Cargo.lock
+│   ├── 📄 README.md
+│   ├── 📂 src/
+│   │   └── 📄 lib.rs                    ← 📚 API da crate
+│   └── 📂 target/                       ← 🗑️  Cache do cargo (só release);
+│                                           gera libwolfstorm_gltf.so
+│
+├── 📂 shaders/                          ← 🎨 Shaders BASE (fonte GLSL)
+│   ├── 📄 ghost.vert.glsl               ← Vertex base
+│   ├── 📄 ghost.frag.glsl               ← Fragment base
+│   └── 📄 ghost.textfrag.glsl           ← Fragment de texto
+│                                           (build_tool compila via glslangValidator → .spv)
+│
+├── 📂 Libs/                             ← 📚 Dependências externas
+│   ├── 📄 stb_truetype.h                ← 🔤 Rasterização TTF (Sean Barrett)
+│   ├── 📄 xdg-shell-client-protocol.h   ← 🖥️  Wayland (gerado pelo wayland-scanner)
+│   ├── 📄 xdg-shell-protocol.c          ← 🖥️  Wayland (gerado pelo wayland-scanner)
+│   ├── 📄 glib.zip                      ← 📦 [NOVO] Zip do código-fonte da GLib
+│   └── 📂 glib-main/                    ← 📦 [NOVO] Código-fonte completo da GLib (upstream)
+│                                           (meson: glib/, gio/, gobject/, gmodule/, gthread/,
+│                                            girepository/, docs/, po/, tests/, ...
+│                                            NÃO detalhado aqui — é código de terceiros)
+│                                           [?] confirmar se o projeto realmente usa a GLib
+│                                               (hoje não aparece em nenhum Output)
+│
+├── 📂 backend/                          ← 💾 Headers/fontes de backend
+│   │
+│   ├── 📂 Turtle/                       ← 🐢 [NOVO] Backend principal 1 — ESTÁTICO
+│   │                                       (agora em pasta própria)
+│   │   ├── 📄 TurtleBackend.h           ← 🐢 Engine principal (paths, screens, filebox)
+│   │   ├── 📄 TurtleBackend.c           ← 🐢 Implementação
+│   │   └── 📄 TurtleBackendCLI.c        ← 🐢 Interface de linha de comando
+│   │
+│   ├── 📂 Hare/                         ← 🐇 [NOVO] Backend principal 2 — DINÂMICO
+│   │   ├── 📄 HareBackend.h
+│   │   ├── 📄 HareBackend.c
+│   │   ├── 📄 HareHost.c
+│   │   ├── 📄 HareTest.c
+│   │   └── 📄 HareTurtleTest.c          ← 🧪 Teste Hare + Turtle
+│   │                                       [?] detalhar a função de cada arquivo
+│   │
+│   ├── 📂 Nova pasta/                   ← 🗑️  [LIXO] Contém só um TurtleBackend.h
+│   │   └── 📄 TurtleBackend.h              (duplicata de Turtle/TurtleBackend.h?)
+│   │
+│   ├── 📄 filebox.h                     ← 📂 Sistema de arquivos (Filebox)
+│   ├── 📄 DataRabbit.h                  ← 🐰 Banco de dados em texto
+│   ├── 📄 datarabbit_arraydynamic.h     ← 🐰 Adapter arraydynamic
+│   ├── 📄 backend.h                     ← 📦 Backend genérico
+│   ├── 📄 BackEnD.h                     ← 📦 Blob
+│   ├── 📄 Extras.h                      ← 📦 Dados extras
+│   ├── 📄 Basic.h                       ← 📦 Dados básicos
+│   ├── 📄 EagleHeart.h                  ← 🦅 EagleHeart
+│   ├── 📄 eagleheart1.h                 ← 🦅 [LIXO?] variante/versão antiga do EagleHeart
+│   ├── 📄 egleheart.h                   ← 🦅 [LIXO?] nome com typo, duplicado
+│   ├── 📄 DBHEART.h                     ← 🗄️  DBHeart Databases
+│   ├── 📄 SyntaxDynamite.h              ← 💥 [?] sem detalhes (função a definir)
+│   ├── 📄 Null.h                        ← ∅  [?] sem detalhes (placeholder?)
+│   ├── 📄 Module_ONE.h                  ← 🧩 Módulo do usuário (.h; dinâmico só no futuro)
+│   ├── 📄 Module_TWO.h                  ← 🧩 Módulo do usuário
+│   ├── 📄 Module_TREE.h                 ← 🧩 Módulo do usuário
+│   └── 📄 Arquivo de texto.txt          ← 🗑️  [LIXO] Arquivo solto (provavelmente rascunho)
+│
+├── 📂 data/                             ← 🗃️  Bancos de dados
+│   ├── 📄 rabbit.sqlite                 ← Banco SQLite
+│   └── 📄 rabbit.txt                    ← Database em texto
+│
+├── 📂 Fonts/                            ← 🔤 Fontes TTF
+│   ├── 📄 Comfortaa-Bold.ttf            ← 🔤 Fonte principal
+│   └── 📄 Emoji.ttf                     ← 🔤 Fonte de emojis
+│
+├── 📂 Screen/                           ← 📄 MOLDE para criar páginas SPA (VAZIA hoje)
+│                                           [?] NovaScreen.txt, FrontEnd/ e BackEnd/ que
+│                                               o documento antigo previa não existem
+│
+├── 📂 ReadMe/                           ← 📝 Notas pessoais (IGNORADA na arquitetura)
+│   │                                       Arquitetura0.txt, Arquitetura.txt, ArquiteturaNew.txt,
+│   │                                       Arquivo de texton2.txt, comandos.txt, dep.txt,
+│   │                                       emoji.txt, Estrutura.txt, Novas Regras.txt,
+│   │                                       pedidos.txt, Read10.txt,
+│   │                                       WolfStormDSL3D.h, WolfTranslate3D.h (cópias soltas)
+│   └── 📂 Nova pasta/                   ← scripts antigos (build2.rs, Rust_Compilator.rs,
+│                                           build_tool, Arquivo.sh, 1Arquivo.sh,
+│                                           1Arquivo copia.sh, rsyslog.sh,
+│                                           tudolimpo-completo-claude-apaga-conversas-projetos.sh)
+│
+└── 📁 Output/                           ← 📦 Saída final do build (já gerada)
+    │
+    │   ─── Estrutura gerada pelo build.rs (PÓS-BUILD) ───
+    │   Hoje só existe 2D/. As pastas 1D/, 9L/, 3D/ e 3DMAX/ ainda NÃO foram geradas.
+    │
+    └─ 📁 2D/  ← 🎯 Raiz da aplicação final
+          │
+          ├── 📄 VulkanFox.bin           ← ⚡ BINÁRIO ELF (engine principal)
+          ├── 📄 TurtleBackend.bin       ← 🐢 Backend principal compilado
+          │
+          ├── 📂 Libraries/              ← 📦 Artefatos de runtime
+          │   │
+          │   ├── 📂 FrontEnd/           ← 🎨 Interface (UI)
+          │   │   ├── 📄 FrontEnd_Vulkan.txt      ← Schema [ELEMENT_N]
+          │   │   ├── 📄 FrontEnd_Wayland.txt     ← Handlers de eventos
+          │   │   └── 📂 shaders/                 ← 🎨 Shaders SPIR-V
+          │   │       ├── 📄 ghost.vert.spv
+          │   │       ├── 📄 ghost.frag.spv
+          │   │       ├── 📄 ghost.textfrag.spv
+          │   │       └── 📂 presets/             ← Pre-sets WolfStormGLSL
+          │   │           ├── 📄 button.vert.spv
+          │   │           ├── 📄 button.frag.spv
+          │   │           ├── 📄 text.frag.spv
+          │   │           └── 📄 image.frag.spv
+          │   │
+          │   ├── 📂 BackEnd/            ← 💾 Módulos e dados
+          │   │   ├── 📄 TurtleBackend.bin        ← 🐢 (cópia do binário)
+          │   │   ├── 📂 Turtle/
+          │   │   │   └── 📄 TurtleBackend.h
+          │   │   ├── 📄 stb_truetype.h
+          │   │   ├── 📄 xdg-shell-client-protocol.h
+          │   │   ├── 📄 xdg-shell-protocol.c
+          │   │   ├── 📄 Module_ONE.h / Module_TWO.h / Module_TREE.h
+          │   │   ├── 📄 EagleHeart.h     ← 🦅
+          │   │   ├── 📄 DBHEART.h        ← 🗄️
+          │   │   ├── 📄 DataRabbit.h     ← 🐰
+          │   │   ├── 📄 datarabbit_arraydynamic.h
+          │   │   ├── 📄 BackEnD.h        ← Blob
+          │   │   ├── 📄 Extras.h         ← Dados extras
+          │   │   └── 📄 Basic.h          ← Dados básicos
+          │   │
+          │   ├── 📂 fonts/              ← 🔤 Fontes
+          │   │   ├── 📄 Comfortaa-Bold.ttf
+          │   │   └── 📄 Emoji.ttf
+          │   │
+          │   ├── 📂 conf/               ← ⚙️  Configurações
+          │   │   ├── 📄 conf.txt
+          │   │   └── 📄 mode.conf
+          │   │
+          │   └── 📂 data/               ← 🗃️  Dados
+          │       ├── 📄 rabbit.txt      ← Database em texto
+          │       └── 📄 rabbit.sqlite   ← Banco SQLite
+          │
+          ├── 📂 Screen/                 ← 📄 Páginas SPA (telas)
+          │   │
+          │   ├── 📂 0/                  ← 🏠 Tela inicial
+          │   │   ├── 📂 FrontEnd/
+          │   │   │   ├── 📄 FrontEnd_Vulkan.txt
+          │   │   │   ├── 📄 FrontEnd_Wayland.txt
+          │   │   │   └── 📂 shaders/
+          │   │   │       ├── 📄 ghost.vert.spv
+          │   │   │       ├── 📄 ghost.frag.spv
+          │   │   │       ├── 📄 ghost.textfrag.spv
+          │   │   │       └── 📂 presets/ (button.vert/frag, image.frag, text.frag .spv)
+          │   │   └── 📂 BackEnd/
+          │   │       ├── 📄 BackEnD.h
+          │   │       ├── 📄 Basic.h
+          │   │       ├── 📄 DataRabbit.h
+          │   │       └── 📄 Extras.h
+          │   │
+          │   └── 📂 1/                  ← ⚙️  Tela 2 (mesma estrutura da Screen/0)
+          │
+          ├── 📂 Filebox/                ← 📂 Sistema de arquivos
+          │   └── 📂 Category/
+          │       └── 📂 Subject/
+          │           └── 📂 Models/     ← (vazia)
+          │
+          └── 📂 Music/                  ← 🎵 Músicas/áudio (vazia)
+
+
+==================================
+PENDÊNCIAS / DIVERGÊNCIAS (documento antigo x disco)
+==================================
+
+Mudou ou não existe mais:
+  • Output/ não está mais vazia: só existe 2D/. 1D, 9L, 3D e 3DMAX não existem.
+  • Style.txt não existe em lugar nenhum (antes constava em Screen/FrontEnd,
+    1D/conf, 9L/conf e 2D/Libraries/FrontEnd). Em conf/ agora há conf.txt e mode.conf.
+  • Screen/ (raiz) está vazia: NovaScreen.txt, FrontEnd/ e BackEnd/ do molde sumiram.
+  • backend/TurtleBackend.h saiu da raiz de backend/ e foi para backend/Turtle/.
+  • WolfStormGLSL: shaders/, presets/, tests/ e output/ ficam na RAIZ do crate,
+    não dentro de src/ (a indentação do documento antigo estava errada).
+  • Hamster_Window/output/ e Lib_Wolf/Output/ já têm arquivos (não estão mais vazias).
+  • Output/2D/Screen/N/BackEnd agora tem DataRabbit.h além de BackEnD.h, Basic.h, Extras.h.
+
+Novos itens que apareceram:
+  • Hamster_Gltf.c/.h e WolfStormGLTF/ (crate Rust) — provável ligação entre eles [?].
+  • backend/Hare/ e backend/Turtle/ (com TurtleBackend.c e TurtleBackendCLI.c).
+  • WolfStormGLSL/src/validator.rs e output/presets com image.vert.spv e text.vert.spv.
+  • Libs/glib-main/ e Libs/glib.zip (GLib completa).
+  • Lib_Wolf/Screen_1.c.
+
+Sobras / candidatos a apagar:
+  • Hamster_Window/*.bak_fix (15 arquivos)
+  • Lib_Wolf/OutPut/ (vazia, duplicata de Output/) e Lib_Wolf/Arquivo compactado.zip
+  • backend/Nova pasta/, backend/Arquivo de texto.txt
+  • backend/eagleheart1.h e backend/egleheart.h (confirmar se são cópias de EagleHeart.h)
+  • backend/backend.h x backend/BackEnD.h (nomes iguais mudando só a caixa — risco em sistemas
+    case-insensitive e confusão no build)
+  • WolfStormGLSL/Qwen_bash_20261119_*.sh
+  • WolfStormGLSL/target/ e WolfStormGLTF/target/ (regeneráveis)
+
+Ainda sem função definida [?]:
+  SyntaxDynamite.h, Null.h, validator.rs, Screen_1.c, arquivos de Hare/,
+  ordem real dos includes no WolfStorm.h, onde ficam as constantes WF_* (Types.h x Types3D.h).

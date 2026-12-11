@@ -1,0 +1,520 @@
+- - - - - - - - - - - - - - - - [ 🍌 BananaDSL + 🍇 UvaDSL Sintaxe ] - - - - - - - - - - - - - - - -
+
+
+
+- - - - - - - - - - - - - - - - [ 🍌 BananaDSL — sintaxe estrutural] - - - - - - - - - - - - - - - -
+Exemplo (Banana — sintaxe estrutural):
+
+WfDockPanel properties = {
+    .base.type = WF_ELEM_DOCK_PANEL,
+    .base.layer = WF_L2D_BOX,
+    .base.html.id = "properties",
+    .base.dock = { .enabled = true, .region = WF_DOCK_RIGHT,
+                   .movable = true, .resizable = true }
+};
+
+
+-------------------------------------------------
+
+📄 Documentação — WolfStorm2DATT.h
+📋 Containers da Janela (wfWindow)
+O arquivo também define os containers estruturais disponíveis numa janela:
+
+Container           Obrigatório                             Status
+.padding            ❌ Não implementado                     Padding
+head                ⚪ opcional                              ✅
+foot                ⚪ opcional                              ✅
+body                🔴 obrigatório                           ✅
+body3d              ⚪ opcional                              ✅
+sidebarLeft         ⚪ opcional                              ✅
+sidebarRight        ⚪ opcional                              ✅
+dropdown            ⚪ opcional                              ✅
+layer               ⚪ opcional                              ✅
+div                 ⚪ opcional                              ✅
+
+END
+Obrigatório — fecha todo bloco de atributo ou elemento da DSL
+
+Atributos
+
+button(btn)
+    htmlATT(.id = "btn", .text = "OK"),
+    styleATT(.backgroundColor = "#3b82f6"),
+END
+
+📄 Documentação — WolfStorm2DATT.h
+htmlATT(...)
+htmlATT(.id = "meu_id", .text = "Label")
+
+Atributo Status Descrição
+.id  ✅ OK  Identificador único
+.text ✅ OK Texto/label do elemento
+.name ✅ OK Nome para formulários
+.cssClass ⚠️ Não testado Classe CSS
+.style ❌ Não implementado Inline style
+.title ❌ Não implementado Tooltip nativo
+.value ❌ Não implementado Valor de input
+.placeholder ❌ Não implementado Placeholder
+.src  ❌ Não implementado Imagem/mídia
+.href ❌ Não implementado Navegação
+.readonly ❌ Não implementado Somente leitura
+.checked  ❌ Não implementado Checkbox marcado
+.disabled ❌ Não implementado Desabilitado
+
+📄 Documentação — WolfStorm2DATT.h
+styleATT(...)
+styleATT(.backgroundColor = "#2d3748", .color = "#fff", .width = "100%")
+
+Atributos disponíveis:
+Atributo Status Descrição
+.backgroundColor    ✅ OK Cor de fundo
+.color              ✅ OK Cor do texto
+.fontFamily         ⚠️ Não testado Fonte                    (depende de Hamster_Font)
+.fontSize           ⚠️ Não testado Tamanho da fonte
+.left / .top        ✅ OK                                    Posição (px, %, vw, vh)
+.width              ✅ OK                                    Largura (px, %, vw, vh)
+.height             ✅ OK                                    Altura (px, %, vw, vh)
+.borderRadius       ✅ OK                                    Cantos arredondados
+.fontWeight         ❌ Não implementado
+Peso da fonte
+.fontStyle          ❌ Não implementado                      Estilo da fonte
+.textAlign          ❌ Não implementado                      Alinhamento
+.display            ❌ Não implementado                      Display
+.position           ❌ Não implementado                      Position
+.padding            ❌ Não implementado                      Padding
+.margin             ❌ Não implementado                      Margin
+.border             ❌ Não implementado                      Borda
+.boxShadow          ❌ Não implementado                      Sombra
+.opacity            ❌ Não implementado                      Opacidade
+.transform          ❌ Não implementado                      Transformação
+.transition         ❌ Não implementado                      Transição
+.animation          ❌ Não implementado                      Animação
+.overflow           ❌ Não implementado                      Overflow
+.cursor             ❌ Não implementado                      Cursor
+.visibility         ❌ Não implementado                      Visibilidade
+.zIndex             ❌ Não implementado                      Camada Z
+.flexDirection      ❌ Não implementado                      Flex
+.gridTemplateColumns❌ Não implementado                      Grid
+layout.mobileATT    ✅ OK                                    Geometria alternativa mobile
+
+📄 Documentação — WolfStorm2DATT.h
+scriptATT(...)
+Define eventos WFscript (JS-like) do elemento.
+
+Atributos disponíveis:
+Atributo|Status|Descrição
+.on_click       ⚠️ Não testado      Dispatch de clique
+.onclick_screen ⚠️ Não testado      Navega para Screen pelo Hamster
+.on_dblclick    ❌ Não implementado  Duplo clique
+.on_mousedown   ❌ Não implementado  Mouse pressionado
+.on_mouseup     ❌ Não implementado  Mouse solto
+.on_mousemove   ❌ Não implementado  Mouse em movimento
+.on_mouseover   ❌ Não implementado  Mouse sobre
+.on_mouseout    ❌ Não implementado  Mouse saiu
+.on_mouseenter  ❌ Não implementado  Mouse entrou
+.on_mouseleave  ❌ Não implementado  Mouse saiu da área
+.on_keydown     ❌ Não implementado  Tecla pressionada
+.on_keyup       ❌ Não implementado  Tecla solta
+.on_input       ❌ Não implementado  Input alterado
+.on_change      ❌ Não implementado  Valor mudou
+.on_focus       ❌ Não implementado  Foco recebido
+.on_blur        ❌ Não implementado  Foco perdido
+.on_scroll      ❌ Não implementado  Scroll
+.on_drag        ❌ Não implementado  Arrastar
+.on_drop        ❌ Não implementado  Soltar
+
+📄 Documentação — WolfStorm2DATT.h
+waylandATT(...)
+Define atributos específicos do backend Wayland.
+
+📄 Documentação — WolfStorm2DATT.h
+vulkanATT(...)
+Define atributos específicos do backend Vulkan
+
+📄 Documentação — WolfStorm2DATT.h
+dockATT(...)
+Define atributos de encaixe (FoxDock) da UI 2D. Habilita automaticamente .enabled = true.
+
+dockATT(.region = "left", .movable = true)
+
+Atributos disponíveis:
+Atributo
+Status
+Descrição
+.region
+⚠️ Não testado
+Região preferida do DockPanel
+.width_height
+⚠️ Não testado
+Dimensões do DockArea
+.movable
+⚠️ Não testado
+Permite mover entre áreas
+.resizable
+⚠️ Não testado
+Permite redimensionar
+.orientation
+⚠️ Não testado
+Orientação horizontal/vertical
+.rotation
+⚠️ Não testado
+Rotação configurável
+
+📄 Documentação — WolfStorm2DATT.h
+mobileATT(...)
+Define atributos de layout mobile (geometria alternativa para presets celulares). Habilita automaticamente .enabled = true.
+
+- - - - - - - - - - - - - - - - [ 🍇 UvaDSL Sintaxe ] - - - - - - - - - - - - - - - -
+
+
+
+📄 Documentação — WolfStormDSL.h
+Este arquivo contém os comandos de elementos 2D da DSL WolfStorm (🍇 Uva Sintaxe) — macros declarativas que criam os elementos da UI.
+📦 Containers Estruturais (da janela)
+head(myHeader)
+    htmlATT(.id = "header", .text = "VulkanFox"),
+    styleATT(.backgroundColor = "#2d3748"),
+END
+
+body(myBody)
+    button(btnSave)
+        htmlATT(.id = "btn_save", .text = "Salvar"),
+        styleATT(.backgroundColor = "#3b82f6"),
+    END
+END
+
+Comando
+Status
+Container?
+Descrição
+head(name)
+✅ OK
+sim
+Cabeçalho da janela
+foot(name)
+✅ OK
+sim
+Rodapé da janela
+body(name)
+✅ OK
+sim
+Corpo principal (obrigatório)
+sidebar(name)
+✅ OK
+sim
+Sidebar esquerda
+sidebar_right(name)
+✅ OK
+sim
+Sidebar direita
+dropdown(name, dir)
+✅ OK
+sim
+Dropdown (direção: "down"/"up")
+hamburger(name)
+✅ OK
+sim
+Menu hambúrguer
+layer(name, num)
+✅ OK
+sim
+Camada customizada (0-209)
+divbox(name)
+✅ OK
+sim
+Div genérico
+Exemplo:
+
+📄 Documentação — WolfStormDSL.h
+🦊 FoxDock — Sistema de Encaixe
+Comando             Status                                  Container?                      Descrição
+dockarea(name)      ⚠️ Não testado                           sim                             Área que recebe DockPanels
+dockpanel(name)     ⚠️ Não testado                           sim                             Painel encaixável
+specialdock(name)   ⚠️ Não testado                           sim                             Dock especial configurável
+timeline(name)      ⚠️ Não testado                           sim                             Painel Timeline 2D acoplável
+
+dockarea(rightDock)
+    htmlATT(.id = "dock_right"),
+    dockATT(.region = WF_DOCK_RIGHT, .accepts_panels = true, .resizable = true),
+END
+
+dockpanel(properties)
+    htmlATT(.id = "properties"),
+    dockATT(.region = WF_DOCK_RIGHT, .movable = true, .resizable = true),
+END
+
+
+ - -= = = === = = = = == = == === = == = =
+
+ 🔘 Elementos Simples :  📄 Documentação — WolfStormDSL.h
+Comando             Status                                  Container?                      Descrição
+button(name)        ✅ OK                                    não                             Botão interativo
+text(name)          ✅ OK                                    não                             Texto estático
+message(name)       ✅ OK                                    não                             Mensagem (info/warn/error)
+                                📝 Formulários
+Comando             Status                                  Container?                      Descrição
+input(name)         ✅ OK                                    não                             Campo de input
+checkbox(name)      ✅ OK                                    não                             Checkbox
+radio(name)         ✅ OK                                    não                             Radio button
+slider(name)        ✅ OK                                    não                             Slider
+select(name)        ✅ OK                                    não                             Select/dropdown
+toggle(name)        ✅ OK                                    não                             Toggle switch
+progress(name)      ✅ OK                                    não                             Barra de progresso
+spinner(name)       ✅ OK                                    não                             Spinner/loading
+                                🖼️ Multimídia
+Comando             Status                                  Container?                      Descrição
+image(name)         ✅ OK                                    não                             Imagem
+canvas(name)        ✅ OK                                    não                             Canvas (desenho 2D)
+video(name)         ✅ OK                                    não                             Player de vídeo
+audio(name)         ✅ OK                                    não                             Player de áudio
+📐 Layout Containers
+🍇 Versão Uva (declarativa)
+Comando
+Status
+Descrição
+Layout_Grid(name)
+✅ OK
+Grid layout
+Layout_Flex(name)
+✅ OK
+Flexbox layout
+Layout_Scroll(name)
+✅ OK
+Container com scroll
+Layout_Tabs(name)
+✅ OK
+Container de abas
+
+📄 Documentação — WolfStormStructure.h
+
+Este arquivo contém os comandos de camadas da DSL WolfStorm (🧱 Estrutura) — macros declarativas que criam as 210 camadas de renderização organizadas (Regra #5 do Plano Tartaruga).
+
+
+📊 Camadas 2D com Banda Semântica
+As camadas 151..200 têm nomes de banda (faixa semântica):
+Camada
+Banda
+Descrição
+151
+SHADOW
+Sombras
+152
+CHROME
+Chrome da janela (head/foot)
+153
+STRUCT
+Estrutura base
+154
+STRUCT_TOP
+Estrutura topo
+156
+SIDEBAR
+Sidebars
+157
+ELEMENT
+Elementos padrão
+158
+BOX
+Containers/divs
+159
+CONTENT
+Conteúdo principal
+166
+TRIGGER
+Triggers (dropdown/hamburger)
+167
+POPOVER
+Popovers
+173
+OVERLAY
+Overlays
+174
+BACKDROP
+Backdrops
+175
+MODAL
+Modais
+183
+TEXT
+Textos
+184
+TEXT_POPOVER
+Textos de popover
+185
+TEXT_OVERLAY
+Textos de overlay
+186
+TEXT_MODAL
+Textos de modal
+191
+TOOLTIP
+Tooltips
+192
+TOAST
+Toasts
+200
+DEBUG
+Debug
+
+
+🧱 Faixas de Camadas (Regra #5)
+Faixa
+Tipo
+Descrição
+1..150  🎮 3D   Jogos 3D
+151..200    🖼️ 2D  Apps HTML-like (padrão)
+201 📱 1D   MiniApp
+202..210    💡 Light    LightApps
+
+🎯 Comandos de Camada (🍇 Uva Sintaxe)
+Layer_N()
+Declara uma camada de renderização (N = 1 a 200).
+
+Layer_157()
+    htmlATT(.id = "layer_main"),
+    LAYER_BUTTONS(&btnA, &btnB),
+    LAYER_TEXTS(&txtA),
+END
+
+Exemplo completo:
+// Declara elementos ANTES (escopo de arquivo)
+button(btnA) htmlATT(.id = "a", .text = "A"), END
+button(btnB) htmlATT(.id = "b", .text = "B"), END
+text(txtA)   htmlATT(.id = "t", .text = "Texto"), END
+
+// Declara a camada
+Layer_157()
+    htmlATT(.id = "layer_main"),
+    LAYER_BUTTONS(&btnA, &btnB),
+    LAYER_TEXTS(&txtA),
+END
+
+// Registra na janela
+wf_window_add_layer(&win, &WF_LAYER_VAR(157));
+
+Regras por modo:
+WF_MODE_3D → camadas 1..150
+WF_MODE_2D → camadas 151..200
+WF_MODE_MINIAPP → camada 201
+WF_MODE_LIGHTAPP → camadas 202..210
+WF_MODE_EDIT3D → camadas 1..200
+
+📋 Macros Internas
+WF_LAYER_VAR(n)
+Acessa a variável da camada (ex: wf_layer_157).
+
+
+
+💡 Limitações
+wfWindow guarda no máximo 16 camadas ao mesmo tempo (WF_MAX_LAYERS)
+A engine (Hamster) só desenha 1..200; 201..210 existem na tabela mas não têm macro Layer_N() (MiniApp/LightApp ainda não implementados)
+WFLayer hoje aceita apenas botões e textos (arrays de Types.h)
+
+
+- - - - - - - - - - - - - - - - [ 🍅 TomateDSL Procedural ] - - - - - - - - - - - - - - - -
+tomate
+📄 Documentação — WolfStormAPI.h
+
+Este arquivo contém a API procedural da DSL WolfStorm (🍅 TomateDSL) —
+funções de inicialização, manipulação e liberação dos elementos da UI.
+
+🪟 Inicialização da Janela
+wf_window_init(wfWindow *win)
+Inicializa uma janela WolfStorm.
+wfWindow janela;
+wf_window_init(&janela);
+
+
+📦 Containers 2D
+wf_head_init(WFHead *head)
+Inicializa o container head (cabeçalho).
+
+📦 WFHead header;
+wf_head_init(&header);
+
+📦 wf_foot_init(WFFoot *foot)
+Inicializa o container foot (rodapé).
+WFFoot footer;
+wf_foot_init(&footer);
+
+📦 wf_body_init(WFBody *body)
+Inicializa o container body (obrigatório).
+WFBody corpo;
+wf_body_init(&corpo);
+
+📦 wf_sidebar_left_init(WFSidebarLeft *sl)
+Inicializa a sidebar esquerda.
+
+ WFSidebarLeft sidebar;
+wf_sidebar_left_init(&sidebar);
+
+📦 wf_sidebar_right_init(WFSidebarRight *sr)
+Inicializa a sidebar direita.
+
+WFSidebarRight sidebar;
+wf_sidebar_right_init(&sidebar);
+
+🦊 FoxDock — Sistema de Encaixe
+📦 wf_dock_area_init(WfDockArea *area, WfDockRegion region)
+Inicializa uma área de dock.
+
+WfDockArea area;
+wf_dock_area_init(&area, WF_DOCK_LEFT);
+
+📦 wf_dock_panel_init(WfDockPanel *panel, WfDockRegion preferred_region)
+Inicializa um painel de dock.
+
+📦 wf_special_dock_init(WfSpecialDock *dock, WfDockRegion region)
+Inicializa um dock especial.
+
+WfSpecialDock dock;
+wf_special_dock_init(&dock, WF_DOCK_RIGHT);
+
+📦 wf_window_add_dock_element(wfWindow *win, WfElementBase *element)
+Adiciona um elemento ao dock da janela.
+Retorna: true se adicionou, false se falhou.
+
+wf_window_add_dock_element(&janela, &meu_botao.base);
+
+📦 wf_element_add_child(WfElementBase *parent, WfElementBase *child)
+Adiciona um elemento filho a um pai.
+Retorna: true se adicionou, false se falhou.
+
+wf_element_add_child(&container.base, &botao.base);
+
+🎮 Containers 3D
+wf_body3d_init(WFBody3D body3d)
+Inicializa o container 3D principal.
+
+📦 wf_body3d_set_gltf_source(WFBody3D *body3d, const char *path)
+Define um asset glTF 2.0 (.gltf ou .glb) como fonte da cena 3D.
+Retorna: true se carregou, false se falhou.
+
+wf_body3d_set_gltf_source(&cena3d, "modelos/cena.glb");
+
+
+📦 wf_mesh_init(WfMesh *mesh)
+Inicializa uma malha 3D.
+
+📦 wf_light3d_init(WfLight3D *light)
+Inicializa uma luz 3D.
+
+WfLight3D luz;
+wf_light3d_init(&luz);
+
+📦 wf_camera3d_init(WfCamera3D *camera)
+Inicializa uma câmera 3D.
+
+WfCamera3D cam;
+wf_camera3d_init(&cam);
+
+📦 wf_material3d_init(WfMaterial3D *material)
+Inicializa um material 3D.
+
+WfMaterial3D mat;
+wf_material3d_init(&mat);
+
+... [ 📄 Documentação — WolfStormAPI.h ]
+
+
+

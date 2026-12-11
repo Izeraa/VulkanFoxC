@@ -1,0 +1,255 @@
+# VulkanFox — Arquitetura do Projeto
+
+**Documento consolidado — revisão de 25/11/2026**
+
+Este arquivo descreve a intenção arquitetural e o estado conhecido a partir das decisões do projeto. Ele não substitui o código nem afirma que todo recurso descrito já está implementado. Quando o estado não foi confirmado, isso está indicado explicitamente.
+
+## 1. Visão geral
+
+VulkanFox é um projeto de engine e ferramentas para criação de programas com interface gráfica nativa. O foco de desenvolvimento atual é a experiência 2D em Linux, com C, Vulkan e Wayland. O projeto também desenvolve linguagens/DSLs próprias para declarar interfaces e, futuramente, lógica de aplicação.
+
+A interface é declarada em WolfStorm. O pipeline organiza essa declaração em uma árvore, traduz os elementos para presets leves e a engine Hamster/Squirrel interpreta esses presets para criar e desenhar a UI.
+
+**Foco atual:** estabilizar a UI 2D, os presets e a adaptação a computador e celular. Recursos 3D e linguagens ainda não implementadas são planos futuros.
+
+## 2. Vocabulário e responsabilidades
+
+| Nome | Responsabilidade | Estado conhecido |
+|---|---|---|
+| **VulkanFox** | Projeto e engine como um todo. | Em desenvolvimento. |
+| **WolfStorm** | DSL de frontend para declarar elementos, hierarquia, aparência e interações suportadas pela UI. | Em desenvolvimento; Uva e Banana são as sintaxes preferidas. |
+| **WolfTree** | Árvore DOM-like que organiza os elementos declarados e suas relações pai/filho para a tela. | Parte do pipeline conceitual; detalhes internos podem evoluir. |
+| **WolfTranslate** | Traduz a árvore/declaração para presets consumidos pela engine. | Parte do pipeline; formato atual deve ser conferido no código ao mudar. |
+| **Hamster** | Módulos da engine de janela, parsing, entrada e renderização. | Código existente no diretório `Hamster_Window/`; funcionamento completo não é declarado aqui como validado. |
+| **Squirrel** | Nome em inglês escolhido para a UI/engine que apresenta a janela ao usuário. | Nome arquitetural; o nome do binário existente pode continuar diferente. |
+| **Turtle** | Backend ligado à leitura e organização de pastas `Screen/` e `Filebox/` e à preparação de dados no formato DataRabbit. | Backend previsto/implementado conforme o código; validar artefatos e ABI antes de afirmar estado de build. |
+| **Hare** | Backend dinâmico de classes e objetos, principalmente para uso futuro com FoxHat, trabalhando com dados compatíveis com DataRabbit. | Em desenvolvimento/futuro. |
+| **DataRabbit** | Formato e suporte compartilhado para persistência de dados usado pelos backends. | Contrato e detalhes devem corresponder aos arquivos reais do projeto. |
+| **FoxHat** | Linguagem planejada para lógica/backend dinâmico. | Ainda não implementada. |
+| **LionDancing** | Linguagem planejada para estilos mais completos. | Futuro; nome e escopo ainda podem mudar. |
+| **WolfStormGLSL** | Ferramentas de shader do projeto. | Detalhes de compilação e integração devem ser verificados no build atual. |
+
+### 2.1 O que é e o que não é WolfTree
+
+WolfTree é a estrutura em árvore que organiza os elementos WolfStorm para formar a interface. Como conceito, é equivalente ao papel de um DOM na organização de conteúdo e hierarquia. WolfTree não é o renderizador Vulkan e não é o backend de dados.
+
+A aplicação não deve exigir que quem escreve a tela monte manualmente uma janela interna (`wfWindow`) para organizar os elementos. A declaração da DSL e o pipeline da engine devem cuidar dessa organização.
+
+### 2.2 `wolf.c`
+
+O `wolf.c` localizado na raiz é a fonte da primeira tela, **Screen 0**. O build compila essa fonte para gerar o preset de `Output/<modo>/Screen/0/FrontEnd/`. A Screen 1 de configurações permanece em `Lib_Wolf/Screen_1.c`; outras telas podem ganhar fontes próprias seguindo essa convenção. `wolf.c` não é apenas um exemplo: é a declaração atual da tela inicial.
+
+A pasta `Screen/` é a estrutura de telas/dados usada em runtime ou como molde do projeto; ela não deve ser confundida com o código-fonte WolfStorm que declara a UI.
+
+## 3. Pipeline da interface
+
+```text
+Fonte WolfStorm (Uva ou Banana)
+              ↓
+      WolfTree organiza a árvore
+              ↓
+      WolfTranslate gera presets
+              ↓
+    Presets FrontEnd consumidos
+              ↓
+   Hamster/Squirrel interpreta e desenha
+              ↓
+       Wayland + Vulkan + Linux
+```
+
+- **Declaração:** cria elementos e relações pai/filho usando a DSL.
+- **Organização:** WolfTree mantém a hierarquia da tela.
+- **Tradução:** WolfTranslate serializa informações necessárias para a execução.
+- **Execução:** Hamster lê os presets, trata entrada, layout e renderização.
+- **Renderização e janela:** módulos Hamster integram Vulkan e Wayland.
+
+Os presets devem ser leves e conter dados de interface, não assets pesados. O nome e o conteúdo exatos dos presets devem acompanhar o formato aceito pelo parser atual.
+
+## 4. WolfStorm e sintaxes
+
+WolfStorm é a DSL de frontend do projeto. Ela pode oferecer declarações de elementos, propriedades visuais e eventos que a engine reconheça. A semelhança com HTML/CSS/JavaScript é apenas uma referência de intenção: WolfStorm não é HTML, CSS completo nem JavaScript, e não executa automaticamente recursos dessas linguagens.
+
+As sintaxes escolhidas para uso são:
+
+- **Uva:** forma declarativa baseada em macros/declarações da WolfStorm.
+- **Banana:** forma baseada em inicializadores designados de C.
+
+A forma procedural às vezes chamada de “Tomate” aparece em código auxiliar/legado, mas não é uma das duas sintaxes preferidas pelo usuário para as novas declarações.
+
+Exemplos ilustrativos — os nomes concretos de macros e campos devem corresponder aos headers atuais:
+
+```c
+/* Uva — exemplo conceitual */
+button(meu_botao)
+    htmlATT(.id = "salvar", .text = "Salvar"),
+    styleATT(.backgroundColor = "#3b82f6"),
+END
+```
+
+```c
+/* Banana — exemplo conceitual */
+WfButton meu_botao = {
+    .base.type = WF_ELEM_BUTTON,
+    .base.html.id = "salvar",
+    .base.layer = WF_L2D_ELEMENT
+};
+```
+
+O atributo/evento `onclick` deve acionar apenas comportamentos que a engine implemente. A navegação entre telas, por exemplo, deve pedir a mudança de Screen por uma ação/evento reconhecido pelo runtime; não se deve assumir execução de JavaScript.
+
+## 5. Engine e sistema de telas
+
+Hamster é a família de módulos da engine. Os arquivos existentes em `Hamster_Window/` incluem módulos de janela, Vulkan, parsing, renderização, entrada e caminhos. As responsabilidades devem permanecer separadas:
+
+- **Wayland/Window:** janela, superfície e integração com o compositor.
+- **Vulkan:** inicialização e recursos de renderização.
+- **Parse:** leitura dos presets e construção dos elementos internos.
+- **Render:** preparação e desenho dos elementos.
+- **Input:** eventos de mouse/teclado e ações da interface.
+- **Paths:** resolução dos caminhos usados pela aplicação.
+
+A aplicação usa Screens para organizar páginas/telas. A convenção de produto é:
+
+- **Screen 0:** tela principal/Home.
+- **Screen 1:** tela de Configurações.
+
+A navegação entre Screens é responsabilidade da UI/runtime. O formato dos arquivos e a estrutura em disco devem ser definidos pelo código e pelo backend Turtle; este documento não fixa extensões ou nomes de campos não confirmados.
+
+O Hamster insere automaticamente em cada Screen uma faixa superior de 44 px quando não há `head` declarado e acrescenta os controles de minimizar, maximizar/restaurar e fechar no canto superior direito. Os três botões formam uma área preta com símbolos brancos; os cliques acionam as operações Wayland ou encerram a UI. Um `head` declarado continua usando a altura escolhida pela tela; o preset principal usa 44 px.
+
+## 6. Responsividade
+
+A responsividade é uma regra de apresentação da UI, declarada nos presets WolfStorm e executada pelo Hamster. Turtle, Hare e DataRabbit não decidem a geometria visual.
+
+### 6.1 Modos
+
+- `auto`: escolhe o layout conforme largura disponível e breakpoint declarado; o valor inicial definido nas decisões do projeto é **720 px**.
+- `pc`: força o layout de computador.
+- `cell`: força o layout de celular.
+
+As Configurações devem oferecer os três modos. A preferência deve ser persistida em `Libraries/conf/conf.txt` usando uma chave estável, proposta como `layout_mode=auto`, `layout_mode=pc` ou `layout_mode=cell`. Ao abrir uma janela, a resolução atual deve ser lida e registrada nesse arquivo de configuração conforme a convenção escolhida para o formato. A chave exata da resolução precisa ser mantida consistente com o parser e com a UI.
+
+Quando a resolução muda, o Hamster deve recalcular o layout. O modo `auto` usa a largura útil da janela, não uma suposição fixa sobre o tipo físico do dispositivo. Nos modos forçados, o usuário tem precedência sobre o breakpoint.
+
+### 6.2 Sidebars, FoxDock e menus
+
+- Sidebars esquerda e direita tornam-se controles hamburger/recolhíveis no modo `cell`.
+- Cada controle abre o painel correspondente; os painéis laterais preservam seu lado de origem.
+- Docks e painéis encaixáveis podem existir em desktop e celular. O modo celular muda a apresentação e o acesso, não remove a capacidade de encaixe.
+- Menus hamburger e dropdown declarados explicitamente podem ser usados também em `pc`; eles não dependem do modo celular.
+- `head` é a faixa horizontal superior, com identidade e menu, inspirada no painel superior do Xubuntu. O controle mobile não deve cobrir a logo/título.
+- Fechar ao clicar fora, fechar com ESC e animação de deslize são comportamentos desejados, mas só devem ser considerados implementados quando o runtime os suportar.
+
+### 6.3 Geometria por modo
+
+Um elemento pode ter geometria alternativa para celular por meio do atributo mobile da DSL. A interface de atributo em discussão é `mobileATT(...)` em Uva e um bloco `.base.mobile` em Banana. Os nomes e valores serializados precisam coincidir entre headers, tradutor e parser; não se deve presumir que todos os componentes já aceitam essa propriedade.
+
+## 7. Painéis encaixáveis e SpecialDock
+
+Os painéis são componentes visuais que podem ser posicionados em regiões da interface e encaixados uns nos outros.
+
+- **DockArea:** região que aceita painéis.
+- **DockPanel / FoxDock:** painel encaixável, utilizável no corpo, em sidebars, no head ou no rodapé.
+- **SpecialDock:** painel especial com dimensões e rotação configuráveis, que também aceita encaixes.
+
+O comportamento esperado inclui redimensionamento e posicionamento coerentes com o espaço disponível. Limites de largura/altura, regras de rotação, prioridade de encaixe, persistência do arranjo e interação por arrastar ainda precisam ser definidos/confirmados antes de serem tratados como parte implementada da engine.
+
+## 8. Timeline visual
+
+Um preset pode incluir um painel chamado `Timeline`, usado como uma faixa de edição no rodapé da página. Ele deve ser mais alto que um footer simples e deixar uma área central/body ampla para vídeo ou outro conteúdo.
+
+O preset visual previsto inclui:
+
+- ferramentas compactas de timeline;
+- botão `+` para adicionar uma timeline de vídeo e uma timeline de áudio;
+- no máximo uma timeline de vídeo e uma de áudio por preset;
+- controles visuais de gravação e recorte de cenas.
+
+Nesta etapa, a timeline é uma composição de UI. Captura, edição real de mídia, sincronização e gravação dependem de backend e não estão incluídas na especificação visual atual.
+
+## 9. Backends, Turtle, Hare e DataRabbit
+
+A UI deve permanecer mais estática e declarativa. A lógica dinâmica de domínio pertence aos backends; comportamentos visuais previstos (responsividade, navegação, abrir/recolher painéis) são definidos pelo preset e executados pelo runtime da UI.
+
+- **Turtle:** lê/organiza as pastas `Screen/` e `Filebox/`, apoiando operações de Screens, Categories e Subjects. Trabalha com dados no formato DataRabbit.
+- **Hare:** backend dinâmico de classes e objetos, planejado principalmente para FoxHat. Trabalha com DataRabbit e com a estrutura de propriedades compatível.
+- **DataRabbit:** contrato/formato compartilhado para dados persistidos. Não é responsável por renderização, menus ou responsividade.
+- **FoxHat:** linguagem de programação planejada, ainda não implementada. Seu uso principal previsto é a lógica dinâmica do backend.
+
+Detalhes como ABI, carga por `dlopen`, nomes dos binários, tipos/campos exatos e extensão dos arquivos devem ser documentados somente após conferência no código atual. Menções antigas a esses detalhes podem estar desatualizadas.
+
+## 10. Build e artefatos
+
+O projeto contém `build.rs` e módulos de build em Rust, além de código C da engine e das DSLs. O build deve coordenar, conforme as opções disponíveis no código:
+
+1. verificação das ferramentas/dependências necessárias;
+2. tradução das fontes WolfStorm selecionadas;
+3. compilação da engine e dos módulos realmente habilitados;
+4. preparação dos presets e recursos de runtime;
+5. cópia dos artefatos para os destinos definidos pelo projeto.
+
+O fluxo acima é a responsabilidade arquitetural desejada, não uma garantia de que todas as etapas estejam automatizadas ou validadas hoje. Nomes como `VulkanFox.bin`, `Squirrel`, `TurtleBackend.bin`, `HareBackend.bin`, opções de menu do build e caminhos de saída devem ser conferidos no `build.rs` antes de editar esta descrição.
+
+`wolf.c` é selecionado explicitamente pelo build como fonte de produção da Screen 0. A fonte da Screen 1 continua separada em `Lib_Wolf/Screen_1.c`; fontes adicionais devem ser selecionadas pelo build por Screen.
+
+## 11. Camadas e modos 2D/3D
+
+O projeto possui conceitos de camadas e modos de operação 2D/3D. A documentação antiga menciona 210 camadas e faixas numéricas específicas, mas esses números e o mapeamento de modos precisam ser verificados nos headers/runtime antes de serem tratados como contrato estável.
+
+O desenvolvimento atual prioriza 2D. 3D, edição 3D e formatos de assets 3D ficam para fases futuras; o formato 3D ainda não está definido.
+
+## 12. Regras de projeto
+
+1. **A UI não deve falhar por causa de um elemento inválido:** ignorar ou registrar erros recuperáveis sempre que isso for seguro; falhas críticas de inicialização devem ser tratadas explicitamente. A regra não significa ocultar erros nem continuar em estado inconsistente.
+2. **A DSL descreve a UI:** a pessoa que declara a tela não deve precisar montar manualmente estruturas internas de janela para que a árvore seja formada.
+3. **Terminal é para logs:** a interface do programa é a janela; logs de diagnóstico podem ir ao terminal/arquivo.
+4. **Presets devem ser leves:** não embutir arquivos de mídia pesados em texto de configuração.
+5. **Responsabilidades separadas:** declaração, árvore, tradução, execução visual e persistência de dados devem ter papéis claros.
+
+## 13. Linguagens planejadas
+
+| Linguagem | Papel previsto | Estado |
+|---|---|---|
+| WolfStorm | UI declarativa: estrutura, estilos básicos e eventos suportados. | Em desenvolvimento. |
+| FoxHat | Programação/lógica dinâmica e backend, principalmente com Hare. | Ainda não implementada. |
+| LionDancing | Estilos mais completos, potencialmente gerando um formato de estilo próprio. | Plano futuro; escopo e nome sujeitos a revisão. |
+
+Enquanto FoxHat e LionDancing não existirem, não se deve descrever funções futuras como recursos disponíveis. WolfStorm só executa aquilo que o tradutor e o runtime realmente reconhecem.
+
+## 14. Estado e próximos passos
+
+### Foco imediato — 2D
+
+- consolidar a leitura dos presets e a apresentação das Screens;
+- completar a regra `auto`/`pc`/`cell` e a persistência da preferência/resolução;
+- integrar o comportamento mobile das sidebars/docks;
+- definir o contrato dos painéis encaixáveis e do SpecialDock;
+- compor a Timeline visual com espaço suficiente para o body/vídeo;
+- manter as responsabilidades dos backends separadas da apresentação.
+
+### Futuro
+
+- completar FoxHat e o uso de Hare para lógica dinâmica;
+- definir LionDancing e o sistema de estilos completo;
+- avançar nos recursos 3D após a base 2D.
+
+### Validação de status
+
+Este documento não declara builds, testes ou recursos como concluídos sem uma verificação atual. Ao confirmar uma implementação, atualizar o status com evidência: arquivos envolvidos, comportamento observado e comando de build/teste executado. Itens ainda não conferidos devem permanecer como “em desenvolvimento”, “planejado” ou “a confirmar”.
+
+## 15. Termos que não devem ser confundidos
+
+- **WolfStorm**: linguagem/DSL de frontend.
+- **WolfTree**: árvore DOM-like que organiza os elementos.
+- **WolfTranslate**: tradução da declaração/árvore para presets.
+- **Hamster**: família de módulos da engine.
+- **Squirrel**: nome da UI/engine executável escolhido pelo projeto; não necessariamente o nome atual do arquivo binário.
+- **Turtle**: backend ligado a pastas e estrutura de dados.
+- **Hare**: backend dinâmico previsto para classes e objetos.
+- **DataRabbit**: formato/suporte de persistência compartilhado.
+- **FoxHat**: linguagem de programação futura, não implementada.
+- **`wolf.c`**: fonte da primeira tela de produção (Screen 0).
+
+---
+
+**Nota de manutenção:** este documento foi consolidado para remover cópias repetidas e substituir descrições antigas conflitantes. Para detalhes concretos de implementação (estrutura de diretórios, nomes de funções, ABI, binários, campos e status de build), conferir os arquivos atuais antes de acrescentar afirmações.

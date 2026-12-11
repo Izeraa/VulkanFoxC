@@ -1,0 +1,15 @@
+cd /media/HDK/Z/eagleheart/VulkanFox/C/0_Ultimate/
+
+# 1. Backup do build.rs antigo
+cp build.rs build.rs.old
+
+# 2. Substitui pelo novo (cole o conteúdo acima)
+
+# 3. Recompila
+rustc build.rs -o build_tool
+
+# 4. Executa
+./build_tool 11
+
+# 5. Verifica o log
+cat build.log

@@ -1,0 +1,59 @@
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+dynamic_backends=disabled
+# Squirrel UI — dimensões atuais da janela (Wayland)
+ui_name=Squirrel
+turtle_backend=TurtleBackend.bin
+data_format=DataRabbit
+dynamic_backends=disabled
+window_width=1280
+window_height=720
+resolution=1280x720
+layout_mode=auto

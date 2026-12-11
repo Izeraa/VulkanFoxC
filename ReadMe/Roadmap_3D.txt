@@ -1,0 +1,156 @@
+==================================
+🧊 ROADMAP 3D — O QUE EXISTE E O QUE FALTA
+Verificado no código em 26/11/2026 (Hamster_Vulkan.c, Hamster_Gltf.c, Hamster_Window.c,
+Hamster_Render.c, Hamster_Input.c, Hamster_Parse.c).
+
+Legenda:  [ ] falta   [~] existe só o gancho/parte   [x] pronto
+==================================
+
+OBJETIVO
+  Ativar animações de um modelo 3D e: (a) gravar como anime/vídeo, (b) tirar fotos,
+  (c) exportar como jogo, (d) converter em SVG por camadas (ver Ideia_SVG.txt).
+  O Blender fica FORA do programa: só serve a quem cria os modelos (exporta .glb/.fbx).
+
+──────────────────────────────────
+A) ESTADO ATUAL (evidências)
+──────────────────────────────────
+  [x] Loop de quadros e relógio monotônico (clock_gettime em Hamster_Window.c).
+  [x] Pipeline Vulkan de retângulos e de texto.
+  [x] Importador glTF por dlopen (libwolfstorm_gltf.so) → HW_TAG_BODY3D.
+  [x] Camadas 3D = 1..150 | 2D = 151..200 (definidas em Hamster_Types.h).
+  [~] 3D atual = prova de conceito: hw_gltf_append_projected projeta de forma oblíqua
+      dentro de um retângulo 2D, só com a cor do vértice.
+  [~] Timeline na UI: HW_TAG_TIMELINE e ações timeline:record / timeline:cut existem,
+      mas o Hamster_Input.c só imprime "backend não conectado".
+  [~] hw_input_tick_animations existe e é chamado a cada quadro, mas não faz nada.
+
+──────────────────────────────────
+B) O QUE FALTA (tabela)
+──────────────────────────────────
+  #  Componente                         Situação  Evidência / onde mexer
+  -- ---------------------------------- --------- -------------------------------------------
+  1  Câmera (matrizes visão/projeção)   [~]       MATEMÁTICA PRONTA e testada: Hamster_Camera.h
+                                                  (look_at, perspectiva, ortho, câmera orbital).
+                                                  FALTA ligar no Vulkan: vértice atual = pos2 +
+                                                  uv2 + cor4 (8 floats, R32G32); precisa de
+                                                  pipeline 3D com posição vec3 + shader.
+  2  Buffer de profundidade             [ ]       Sem formato VK_FORMAT_D* nem anexo de
+                                                  profundidade no render pass.
+  3  Textura e iluminação do 3D         [ ]       glTF só entrega cor do vértice.
+  4  Render fora da tela (offscreen)    [ ]       Só há framebuffers da swapchain.
+  5  Ler pixels de volta (foto)         [ ]       Sem vkCmdCopyImageToBuffer. A swapchain é
+                                                  criada só com COLOR_ATTACHMENT (sem
+                                                  TRANSFER_SRC).
+  6  Passo de tempo fixo (1/24, 1/30)   [~]       RELÓGIO PRONTO e testado: Hamster_Clock.h
+                                                  (modo tempo real com acumulador e modo captura
+                                                  exato). FALTA ligar no Hamster_Window.c, onde
+                                                  delta_ms ainda é variável.
+  7  Esqueleto, pesos e clipes          [ ]       Sem skin/joint/weight em Gltf.c/Render.c.
+     (skinning)                                   A ABI da WolfStormGLTF só entrega geometria.
+  8  Gravação (timeline:record)         [~]       Só o gancho na UI.
+  9  Salvar foto em PNG                 [~]       GRAVADOR PRONTO e validado: Hamster_Png.h
+                                                  (sem compressão, arquivo grande: 1080p ≈ 8 MB).
+                                                  Para menor, trocar por stb_image_write.h ou
+                                                  pela crate png. FALTA a GPU entregar os pixels
+                                                  (item 5).
+ 10  Vídeo (ffmpeg)                     [ ]       Só na ponta final: quadros RGBA brutos
+                                                  por pipe para um processo ffmpeg.
+                                                  O ffmpeg NÃO tira a foto; só codifica.
+ 11  Conversor 3D → SVG                 [ ]       Ver Ideia_SVG.txt (crate Rust nova).
+ 12  FBX                                [ ]       ufbx (C) + Hamster_Fbx.c/.h. Ver Estrutura.txt.
+ 13  Exportar como jogo                 [ ]       Empacotar VulkanFox.bin + Libraries/ +
+                                                  assets (+ FoxHat). Os caminhos já são
+                                                  descobertos via /proc/self/exe.
+
+──────────────────────────────────
+B2) PRONTO EM 26/11/2026 (arquivos em Hamster_Window/)
+──────────────────────────────────
+  [x] Hamster_Camera.h  Matemática de câmera + TRANSFORMAÇÃO DE MODELO (single-header).
+      Também tem HwTransform (posição, rotação, escala), hw_transform_matrix() e
+      hw_camera_mvp() = proj * view * model, a matriz que vai ao shader. Convenções: matriz
+      coluna-major, mundo destro, olha para -Z, clip do Vulkan (depth 0..1, Y invertido).
+      hw_project_point() também serve de base para o conversor SVG.
+  [x] Hamster_Clock.h   Relógio de passo fixo. Captura = frame/fps exato, sem deriva.
+  [x] Hamster_Png.h     Gravador PNG RGBA + conversão BGRA→RGBA.
+  [x] Hamster_Presets3D.h  ÁRVORE DE PRESETS do pipeline 3D (estilo WolfTree):
+        Hamster3D → pipeline | output | camera | sun | look | scene
+      5 pipelines (unlit, flat, toon, depth, outline), 5 saídas (720p, 1080p 16:9 e 9:16,
+      vídeo 24 fps, foto 4K), 5 câmeras (frente, tres_quartos, perfil, topo, ortho_frente),
+      4 sóis (3 direcionais + "estudio" = sol pequeno), 5 looks (unlit, flat_suave, anime3,
+      anime2, profundidade) e 5 cenas que combinam um de cada POR NOME.
+      hw_p3d_tree_validate() confere valores, nomes únicos, referências das cenas,
+      look.shading == pipeline.shading e o pipeline "outline" quando há contorno.
+      hw_p3d_build_camera() enquadra o modelo pela esfera que o contém (qualquer giro cabe).
+      ATENÇÃO: os presets citam shaders (.spv) que AINDA NÃO EXISTEM:
+        mesh3d.vert, unlit.frag, flat.frag, toon.frag, depth.frag, outline.vert, outline.frag
+      Falta escrever o GLSL e compilar (WolfStormGLSL ou glslangValidator).
+  Testes: testes_3d/test3d.c e testes_3d/test_presets3d.c (+ other_tu.c) — compila com -Wall -Wextra -Wpedantic -Werror e passa
+  32 verificações; test_presets3d passa 28 (3600 cantos de modelo testados no enquadramento) (centro da tela, Y para cima, near/far = depth 0/1, yaw/pitch, ortho,
+  passos com dt irregular, pausa longa, 1 h a 24 fps sem deriva, PNG decodificado por
+  zlib/CRC/PIL). NÃO testado: nada que use Vulkan (sem headers do Vulkan neste ambiente).
+
+──────────────────────────────────
+B3) PRÓXIMO: PARTE VULKAN (precisa ser compilada e testada por você)
+──────────────────────────────────
+  Pontos de Hamster_Vulkan.c a mexer (números de linha da versão enviada):
+    • linha ~175  sci.imageUsage = COLOR_ATTACHMENT → acrescentar TRANSFER_SRC (para copiar
+                  a imagem da tela) — ou renderizar fora da tela (item 4).
+    • linha ~211  hw_vk_create_render_pass_ → anexo de profundidade (formato D32_SFLOAT ou
+                  D24_UNORM_S8); recriar junto com a swapchain (resize).
+    • linha ~291  atributos de vértice (pos2) → novo pipeline 3D com pos3 + normal + cor.
+    • linha ~350  push constants → 64 bytes para a matriz view*proj (Hamster_Camera.h).
+    • linha ~639  framebuffers → anexar a imagem de profundidade.
+    • linha ~784  render pass begin → clear de profundidade = 1.0.
+  Shaders novos (vertex 3D e fragment toon): compilar com o WolfStormGLSL (naga) ou
+  glslangValidator para .spv e copiar para Libraries/FrontEnd/shaders/.
+  Gravação: Hamster_Clock (captura) → render fora da tela → copiar para buffer →
+  Hamster_Png (foto) ou pipe para o ffmpeg (vídeo).
+
+──────────────────────────────────
+B4) COLOCAR OS BONECOS E O CAMINHO "IMAGEM OU 3D" (decidido em 26/11/2026)
+──────────────────────────────────
+  Ordem: primeiro COLOCAR os modelos na cena e renderizar em 3D de verdade, sem truque.
+  Só depois vem a conversão para imagem (SVG/PNG).
+
+  Regra de desenho de cada body3d (a implementar):
+    1. Existe imagem pronta para este modelo/pose/câmera?  → desenha a imagem.
+    2. Não existe?                                         → renderiza o 3D real.
+  O 3D real é sempre o caminho completo; a imagem é só um atalho/cache.
+
+  Para colocar um modelo, cada body3d precisa de:
+    • HwTransform (posição, rotação, escala) — hoje o HwElement só tem x, y, w, h e as
+      caixas de limite do glTF; faltam estes campos (e como declará-los no DSL / FrontEnd).
+    • Uma câmera da cena (HwCamera) — uma por cena, não por modelo.
+    • Matriz MVP por modelo (hw_camera_mvp) enviada ao shader.
+  [~] Como a "imagem pronta" é encontrada: ANIMAÇÃO = camadas diferentes por quadro.
+      Sugestão: pasta <modelo>.img/<clipe>/<quadro>.svg + manifesto. Se o SVG ficar pesado,
+      testar o formato do Scribus (.sla: páginas + camadas). Detalhes em Ideia_SVG.txt (10B).
+      Chave: modelo + clipe + quadro + câmera (+ sol).
+  [?] O que acontece com a imagem quando a câmera ou a luz mudam (invalidar o cache).
+
+──────────────────────────────────
+C) ORDEM SUGERIDA (cada passo depende do anterior)
+──────────────────────────────────
+  1. Pipeline 3D: câmera + profundidade (itens 1 e 2).   ← matemática pronta; falta o Vulkan
+  2. Render fora da tela + leitura de pixels + PNG (itens 4, 5 e 9). Pode ser feito junto
+     do passo 1, porque usa a mesma base.
+  3. Passo de tempo fixo (item 6).   ← relógio pronto; falta ligar no Window.c
+  4. Textura e luz / estilo toon: sombra em degraus e contorno (item 3).
+  5. Esqueleto e animação: começar pela WolfStormGLTF entregando esqueleto, pesos e clipes;
+     depois skinning no shader de vértices (item 7).
+  6. Gravação ligando timeline:record + ffmpeg (itens 8 e 10).
+  7. SVG (item 11) e FBX (item 12).
+  8. Exportar como jogo (item 13).
+
+  Base única: câmera, profundidade e skinning servem tanto para a tela quanto para a foto,
+  o vídeo e o SVG. Faz-se uma vez e pendura-se tudo nela.
+
+──────────────────────────────────
+D) DECISÕES EM ABERTO
+──────────────────────────────────
+  [?] "Implementar as duas coisas juntas": confirmar quais (sugestão: câmera 3D com
+      profundidade + captura de quadro fora da tela).
+  [?] Gravação em tempo real ou montagem na timeline e render depois?
+  [?] Saída principal: tela ou impressão? (afeta o detalhe mínimo do SVG)
+  [?] Resolução e quadros por segundo padrão (ex.: 1920x1080 a 24 ou 30 fps).
+  [?] Onde o orquestrador de layers (projeto à parte) entra nas 200 layers.
