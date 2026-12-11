@@ -691,21 +691,55 @@ fn stage_shaders_3d(c: &Ctx) -> bool {
 /* ===================================================================
 ETAPA 2 — WolfStorm (DSL → FrontEnd_*.txt)
 =================================================================== */
+
+/*
+ * Escolha do arquivo main da Screen 0.
+ * Por padrao era sempre wolf.c; agora quem escolhe e o Anderson:
+ *   1. variavel de ambiente VULKANFOX_SCREEN0=<arquivo.c>
+ *   2. arquivo screen0.txt na raiz, com o caminho do .c na 1a linha
+ *   3. padrao antigo: wolf.c (fallback Lib_Wolf/Screen_0.c)
+ * O caminho e relativo a raiz do projeto, sem caminho absoluto.
+ */
+fn escolha_screen0(c: &Ctx) -> String {
+    if let Ok(escolha) = env::var("VULKANFOX_SCREEN0") {
+        let escolha = escolha.trim().to_string();
+        if !escolha.is_empty() {
+            return escolha;
+        }
+    }
+    if let Ok(texto) = fs::read_to_string(c.root.join("screen0.txt")) {
+        if let Some(linha) = texto.lines().next() {
+            let escolha = linha.trim().to_string();
+            if !escolha.is_empty() && !escolha.starts_with('#') {
+                return escolha;
+            }
+        }
+    }
+    if c.root.join("wolf.c").exists() {
+        "wolf.c".to_string()
+    } else {
+        "Lib_Wolf/Screen_0.c".to_string()
+    }
+}
+
 fn stage_wolf(c: &Ctx) -> bool {
     section("🐺 WolfStorm: fonte principal da Screen 0");
+    let fonte_screen0 = escolha_screen0(c);
+    info(format!("Screen 0 main: {}", fonte_screen0));
 
-    if !c.root.join("wolf.c").exists() {
+    if !c.root.join(&fonte_screen0).exists() {
         let screen_zero_source = c.root.join("Lib_Wolf/Screen_0.c").exists()
             || c.root.join("Screen/0/FrontEnd/FrontEnd_Vulkan.txt").exists();
         if screen_zero_source {
-            info("wolf.c ausente; usando fonte ou preset alternativo da Screen/0");
+            info("fonte escolhida ausente; usando preset alternativo da Screen/0");
             return true;
         }
-        err("fonte wolf.c e preset próprio de Screen/0 estão ausentes");
+        err(format!("fonte {} e preset próprio de Screen/0 estão ausentes",
+                    fonte_screen0));
         return false;
     }
 
-    match syntax_wolfstorm::compile_default(&c.root) {
+    match syntax_wolfstorm::compile_and_run(&c.root, &fonte_screen0) {
         Ok(r) => {
             if !r.is_success() {
                 warn("WolfStorm terminou com falhas parciais");
@@ -949,11 +983,11 @@ fn build_screen(c: &Ctx, screens: &Path, id: usize, mode: &Mode) -> bool {
     let s = screens.join(id.to_string());
     let fe = s.join("FrontEnd");
     let be = s.join("BackEnd");
-    // A fonte solicitada para a primeira tela é wolf.c, na raiz.
-    // Lib_Wolf/Screen_0.c permanece como fallback de migração.
-    let screen_dsl = if id == 0 {
-        if c.root.join("wolf.c").exists() { "wolf.c" }
-        else { "Lib_Wolf/Screen_0.c" }
+    // A fonte da primeira tela (Screen 0) e escolhida pelo Anderson:
+    // VULKANFOX_SCREEN0, screen0.txt, ou o padrao wolf.c.
+    let screen0_escolhida = escolha_screen0(c);
+    let screen_dsl: &str = if id == 0 {
+        &screen0_escolhida
     } else if id == 1 {
         "Lib_Wolf/Screen_1.c"
     } else {
