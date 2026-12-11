@@ -1,0 +1,92 @@
+/*
+ * BatGalaxy — backend do WolfStorm (VulkanFoxC)
+ *
+ * Espelha o contrato do VulkanFoxRUST:
+ *   - o elemento do front-end carrega a acao como texto
+ *     (ex.: onclick = "toggle_sidebar");
+ *   - o BatGalaxy guarda a tabela de eventos da tela
+ *     (id do elemento -> nome da acao);
+ *   - o runtime pergunta a acao de um elemento e despacha a resposta.
+ *
+ * No Rust, essa tabela e gerada em
+ * Output/2D/Screen/<n>/BackEnd/BatGalaxy.rs e compilada para
+ * BatGalaxy.bin, carregado em tempo de execucao com os simbolos
+ * batgalaxy_start, batgalaxy_action_for, batgalaxy_stop e
+ * batgalaxy_abi_version. Aqui em C, os mesmos nomes e o mesmo
+ * contrato, sem biblioteca dinamica obrigatoria: a tabela gerada
+ * (screen/backend/) e incluida e registrada com batgalaxy_start.
+ *
+ * Acoes internas ja prontas (iguais as do HamsterInput do Rust):
+ *   "toggle_sidebar"    abre/fecha a sidebar (menu hamburguer)
+ *   "toggle_dropdown"   abre/fecha o dropdown
+ *   "layer:<nome>"      troca a camada atual
+ *   "screen:<nome>"     troca a tela atual (SPA)
+ *   "window:close"      pede o fechamento da janela
+ * Qualquer outra acao e devolvida como "nao tratada" para a
+ * aplicacao decidir o que fazer (logica propria do programador).
+ */
+
+#ifndef BATGALAXY_H
+#define BATGALAXY_H
+
+#include <stddef.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Uma linha da tabela de eventos gerada para uma tela. */
+typedef struct {
+    const char *element_id; /* id do elemento no WolfStorm */
+    const char *action;     /* nome da acao, ex.: "toggle_sidebar" */
+} BatGalaxyEvent;
+
+/* Estado minimo das respostas internas do front-end. */
+typedef struct {
+    int sidebar_open;          /* 1 = sidebar aberta */
+    int dropdown_open;         /* 1 = dropdown aberto */
+    const char *current_layer; /* camada atual ("layer:<nome>") */
+    const char *current_screen;/* tela atual ("screen:<nome>") */
+    int should_close;          /* 1 = janela deve fechar */
+} BatGalaxyState;
+
+/* Versao do contrato (ABI). Espelha batgalaxy_abi_version do Rust. */
+int batgalaxy_abi_version(void);
+
+/*
+ * Registra a tabela de eventos da tela atual.
+ * A tabela nao e copiada: ela deve viver enquanto estiver registrada
+ * (normalmente e uma tabela estatica gerada em screen/backend/).
+ */
+void batgalaxy_start(const BatGalaxyEvent *events, size_t count);
+
+/* Esquece a tabela registrada. */
+void batgalaxy_stop(void);
+
+/*
+ * Devolve a acao registrada para o elemento, ou NULL se o elemento
+ * nao tiver acao. Espelha batgalaxy_action_for do Rust.
+ */
+const char *batgalaxy_action_for(const char *element_id);
+
+/*
+ * Executa a resposta interna de uma acao sobre o estado.
+ * Retorna 1 se a acao era interna e foi tratada, 0 se e uma acao
+ * propria da aplicacao (quem chamou decide o que fazer).
+ */
+int batgalaxy_dispatch(BatGalaxyState *state, const char *action);
+
+/*
+ * Atalho do fluxo de clique: descobre a acao do elemento na tabela
+ * registrada e despacha a resposta interna.
+ * Retorna 1 se tratou, 0 se o elemento nao tem acao ou se a acao e
+ * propria da aplicacao (nesse caso, *action_out recebe a acao).
+ */
+int batgalaxy_click(BatGalaxyState *state, const char *element_id,
+                    const char **action_out);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* BATGALAXY_H */
