@@ -1,0 +1,83 @@
+VULKANFOX — BLOCOS RESPONSIVOS: A PROPRIEDADE QUE VIRA HAMBURGUER
+Registro feito em 2026-12-11, a partir da explicacao do Anderson.
+Ele fez essa propriedade no Rust e nao tinha documentado; este
+documento registra a regra.
+
+======================================================================
+1. A PROPRIEDADE
+======================================================================
+
+No WolfStorm, um bloco de tela declara de que lado ele vive.
+Dependendo do tamanho da tela e da proporcao (celular, tablet,
+desktop), o front-end muda sozinho:
+
+  BlocoEsquerda  ->  vira hamburguer na esquerda
+  BlocoDireita   ->  vira hamburguer na direita
+  BlocoBaixo     ->  os itens do menu viram um menu estilo
+                     Xubuntu / Windows antigo (menu que abre
+                     para cima a partir da barra de baixo)
+
+Em outras palavras:
+  - sidebar da esquerda, em tela estreita, vira hamburguer
+    na esquerda;
+  - sidebar da direita, em tela estreita, vira hamburguer
+    na direita;
+  - bloco de baixo vira menu de baixo, no estilo classico de
+    desktop (Xubuntu, Windows antigo).
+
+A tela e declarada uma vez so. Quem escreve a tela nao desenha
+a versao celular nem a versao desktop: declara o bloco e o lado,
+e a transformacao acontece conforme a tela.
+
+======================================================================
+2. DE QUEM E A RESPONSABILIDADE: BATGALAXY
+======================================================================
+
+Isso e trabalho do BatGalaxy, o backend do WolfStorm:
+
+  - WolfStorm declara: este bloco e BlocoEsquerda / BlocoDireita /
+    BlocoBaixo, com estes elementos dentro.
+  - DogHat traduz a declaracao, mantendo a lei vw/vh: todos os
+    elementos em vw e vh, para a tela poder se adaptar.
+  - BatGalaxy decide, conforme tamanho e proporcao da tela, se o
+    bloco aparece aberto (sidebar/menu) ou recolhido (hamburguer),
+    e responde ao clique que abre e fecha:
+        toggle_sidebar       (hamburguer da esquerda)
+        toggle_sidebar_right (hamburguer da direita)
+        toggle_menu_baixo    (menu estilo Xubuntu/Windows antigo)
+  - Hamster desenha o resultado e recebe o input.
+
+O breakpoint padrao conhecido e 720px (Hamster_Types.h no C,
+portado para o Rust). A proporcao da tela tambem conta: um
+celular em pe, um celular deitado e um desktop largo nao sao a
+mesma tela, mesmo com a mesma largura em pixels.
+
+======================================================================
+3. EXEMPLO DE COMPORTAMENTO
+======================================================================
+
+Tela larga (desktop):
+  [sidebar esquerda] [conteudo] [sidebar direita]
+  [barra de baixo com itens do menu            ]
+
+Tela estreita (celular em pe):
+  [hamburguer esq.] [conteudo] [hamburguer dir.]
+  [menu de baixo estilo classico               ]
+
+Clicar no hamburguer da esquerda abre a sidebar da esquerda por
+cima do conteudo; clicar de novo fecha. O mesmo, espelhado, na
+direita. O menu de baixo abre para cima, como nos desktops
+classicos.
+
+======================================================================
+4. ESTADO
+======================================================================
+
+  - A propriedade existe no Rust (feita pelo Anderson).
+  - No C, o contrato de respostas ja tem toggle_sidebar e
+    toggle_dropdown (Creator/BatGalaxy/); faltam as acoes
+    toggle_sidebar_right e toggle_menu_baixo e a regra de
+    transformacao por tamanho/proporcao no BatGalaxy em C.
+  - A declaracao do bloco (BlocoEsquerda/BlocoDireita/BlocoBaixo)
+    entra na traducao do DogHat como propriedade do elemento,
+    para o BatGalaxy saber o que transformar.
