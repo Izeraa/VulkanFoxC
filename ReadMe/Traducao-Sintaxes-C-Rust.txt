@@ -1,0 +1,96 @@
+VULKANFOX — TRADUCAO DAS SINTAXES WOLFSTORM: C <-> RUST
+Registro feito em 2026-12-11, a partir da explicacao do Anderson.
+
+======================================================================
+1. A EXPLICACAO
+======================================================================
+
+No VulkanFoxC, o WolfStorm nao podia ter blocos { } de verdade,
+porque a linguagem C nao aceita essa sintaxe declarativa. Por isso
+a versao em C ganhou 3 sintaxes de elementos para compensar.
+
+No VulkanFoxRUST, a sintaxe ficou mais limpa: a tela e montada
+como structs com campos (id, x/y/largura/altura em vw/vh, cor,
+texto, onclick) e filhos empurrados na arvore.
+
+Como a arvore, os elementos e os atributos sao os mesmos nas duas
+versoes, da para traduzir quase de 1 para 1 entre C e Rust. O que
+muda e a sintaxe de superficie, nao o significado.
+
+======================================================================
+2. AS SINTAXES NO C (Lib_Wolf/)
+======================================================================
+
+a) Uva Sintaxe — macros de elemento que abrem e fecham com END,
+   com grupos de atributos dentro:
+
+     static button(modeAuto)
+         htmlATT(.id = "mode_auto", .text = "Automatico"),
+         styleATT(.left = "280px", .top = "248px",
+                  .width = "220px", .height = "52px",
+                  .backgroundColor = "#3b82f6", .color = "#ffffff"),
+         mobileATT(.x = 24, .y = 232, .width = 327, .height = 52),
+         .engine_action = "ui_mode:auto",
+     END
+
+   Os grupos htmlATT / styleATT / mobileATT sao as tres formas de
+   declarar as propriedades do elemento: identidade/texto, estilo
+   desktop e posicao mobile (responsividade declarada na tela).
+
+b) TomateDSL — API procedural de inicializacao:
+
+     WfButton btn;
+     wf_button_init(&btn);
+     strncpy(btn.base.html.id, "btn_save", ...);
+
+   Cada elemento tem seu wf_<elemento>_init() em WolfStormAPI.h,
+   implementado em WolfStormBackend.c.
+
+c) Estrutura de camadas — Layer_1() ... Layer_200() na Uva
+   Sintaxe, com LAYER_BUTTONS()/LAYER_TEXTS() listando o conteudo
+   de cada camada (WolfStormStructure.h, 210 camadas).
+
+======================================================================
+3. A SINTAXE NO RUST (WolfStorm/)
+======================================================================
+
+Structs com ..Default::default(), helper core(id, x, y, largura,
+altura) em vw/vh, children.push(...) para os filhos e
+onclick = Some("toggle_sidebar") para a acao. No fim,
+wolfstorm_translate_2d::traduzir(&tree, ...) gera a saida.
+
+======================================================================
+4. MAPA DE TRADUCAO QUASE 1 PARA 1
+======================================================================
+
+C (Uva/Tomate)                       Rust (limpo)
+-----------------------------------  --------------------------------
+button(nome) ... END                 elemento Button na arvore
+htmlATT(.id, .text)                  campos id, texto
+styleATT(.left/.top/.width/...)      x/y/largura/altura (vw/vh), cor
+mobileATT(.x/.y/.width/.height)      regra responsiva do elemento
+.engine_action = "ui_mode:auto"      onclick = Some("ui_mode:auto")
+wf_button_init(&btn)                 Button { ..Default::default() }
+Layer_N() + LAYER_BUTTONS(...)       camada + children.push(...)
+head/body/sidebar/dropdown/          mesmos elementos, mesmos nomes
+hamburger/divbox/text/message
+WolfTranslate.h -> FrontEnd_*.txt    WolfStormTranslate2D + DogRock
+                                     -> FrontEnd_Vulkan.txt
+BatGalaxy: tabela id -> acao         BatGalaxy: tabela id -> acao
+
+======================================================================
+5. O QUE ISSO SIGNIFICA PARA O ESPELHAMENTO
+======================================================================
+
+  - Uma tela escrita numa versao pode ser traduzida para a outra
+    elemento por elemento, atributo por atributo.
+  - O DogHat (tradutor) tem o mesmo papel nos dois: arvore ->
+    arquivos gerados que o Hamster le.
+  - O contrato de eventos e o mesmo: engine_action no C,
+    onclick no Rust, tabela do BatGalaxy nos dois.
+  - A diferenca que sobra e de ergonomia: no C, macros e grupos de
+    atributos compensam a falta de blocos; no Rust, a struct limpa
+    dispensa a compensacao.
+  - Responsividade: no C ela e declarada por elemento
+    (mobileATT); no Rust, por breakpoint e layout. Unificar a
+    regra e trabalho futuro dos dois projetos.
