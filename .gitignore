@@ -1,0 +1,56 @@
+# VulkanFoxC — so codigo-fonte, documentacao e exemplos entram no GitHub.
+# Tudo que e gerado pela compilacao fica fora.
+# A prova visual de que funciona fica em docs/provas/ (screenshot/video).
+
+# Rust (crates auxiliares)
+**/target/
+Cargo.lock.bk
+
+# C / build geral
+/build/
+/dist/
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.dylib
+*.exe
+*.elf
+*.out
+*.log
+
+# Shaders compilados e modulos gerados (o fonte .glsl/.c fica)
+*.spv
+*.bin
+
+# Saidas geradas por tela (FrontEnd/BackEnd) — prova em docs/provas/
+/Output/*
+!/Output/README.md
+
+# Binarios e ferramentas locais
+/build_tool
+/grifo-git
+
+# Modelos e dados pesados
+*.gguf
+*.llamafile
+*.sqlite
+*.sqlite3
+*.db
+
+# Segredos — nunca enviar
+.env
+.env.*
+!.env.example
+*secrets*.json
+*.key
+*.pem
+
+# Sistema e editor
+.DS_Store
+.directory
+.vscode/
+.idea/
+*.swp
+*~
