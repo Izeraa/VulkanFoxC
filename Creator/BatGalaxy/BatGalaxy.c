@@ -13,6 +13,13 @@
 static const BatGalaxyEvent *g_events = NULL;
 static size_t g_count = 0;
 
+int batgalaxy_bloco_recolhido(float largura_px, float altura_px)
+{
+    if (largura_px < BATGALAXY_BREAKPOINT_PX) return 1;
+    if (altura_px > largura_px) return 1; /* celular em pe */
+    return 0;
+}
+
 int batgalaxy_abi_version(void)
 {
     return BATGALAXY_ABI_VERSION;

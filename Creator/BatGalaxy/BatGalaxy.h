@@ -67,6 +67,17 @@ typedef struct {
     int should_close;          /* 1 = janela deve fechar */
 } BatGalaxyState;
 
+/* Breakpoint padrao: abaixo dele, bloco vira hamburguer/menu. */
+#define BATGALAXY_BREAKPOINT_PX 720.0f
+
+/*
+ * Decide se um bloco responsivo esta recolhido (hamburguer/menu de
+ * baixo) para o tamanho/proporcao da tela: recolhe em tela
+ * estreita (largura < breakpoint) ou em pe (altura > largura,
+ * celular em pe). Retorna 1 recolhido, 0 aberto como sidebar/menu.
+ */
+int batgalaxy_bloco_recolhido(float largura_px, float altura_px);
+
 /* Versao do contrato (ABI). Espelha batgalaxy_abi_version do Rust. */
 int batgalaxy_abi_version(void);
 

@@ -42,11 +42,34 @@ typedef enum {
     ELEMENT_COUNT
 } ElementTag;
 
+/*
+ * Bloco responsivo (propriedade do Anderson, feita no Rust):
+ * o bloco declara o lado onde vive e, conforme tamanho/proporcao
+ * da tela, o BatGalaxy o recolhe como hamburguer/menu de baixo.
+ */
+typedef enum {
+    BLOCO_NENHUM = 0,
+    BLOCO_ESQUERDA, /* vira hamburguer na esquerda */
+    BLOCO_DIREITA,  /* vira hamburguer na direita */
+    BLOCO_BAIXO     /* vira menu estilo Xubuntu/Windows antigo */
+} BlocoResponsivo;
+
+static inline const char *bloco_responsivo_nome(BlocoResponsivo bloco)
+{
+    switch (bloco) {
+    case BLOCO_ESQUERDA: return "BlocoEsquerda";
+    case BLOCO_DIREITA: return "BlocoDireita";
+    case BLOCO_BAIXO: return "BlocoBaixo";
+    default: return "";
+    }
+}
+
 typedef struct Element Element;
 struct Element {
     ElementTag tag;
     ElementCore core;
     BaseElement base;
+    BlocoResponsivo bloco;
 };
 
 static inline const char *element_tag_name(ElementTag tag)

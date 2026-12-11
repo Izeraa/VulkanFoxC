@@ -71,6 +71,8 @@ static void gerar_elemento(const WolfNode *node, Buffer *out, size_t index)
     if (e->core.html.href != NULL) buf_addf(out, "href=%s\n", e->core.html.href);
     if (e->core.script.onclick != NULL)
         buf_addf(out, "onclick=%s\n", e->core.script.onclick);
+    if (e->bloco != BLOCO_NENHUM)
+        buf_addf(out, "bloco=%s\n", bloco_responsivo_nome(e->bloco));
 
     /* Lei vw/vh: x/largura em vw, y/altura em vh. */
     snprintf(tmp, sizeof(tmp), "x=%gvw\n", (double)e->base.x.value);
