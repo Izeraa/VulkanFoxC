@@ -32,7 +32,7 @@ static inline BaseElement base_element_default(void)
 {
     BaseElement b = {0};
     b.width = length_vw(0); b.height = length_vw(0);
-    b.x = length_vw(0); b.y = length_vw(0);
+    b.x = length_vw(0); b.y = length_vh(0); /* lei vw/vh */
     b.layer = 0; b.visible = true; b.opacity = 1.0f; b.z_index = 0;
     return b;
 }

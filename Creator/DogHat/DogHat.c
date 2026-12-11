@@ -1,0 +1,190 @@
+/*
+ * DogHat.c — tradutor do WolfStorm (VulkanFoxC)
+ *
+ * Percorre a arvore em pre-ordem (igual ao WolfStormTranslate2D do
+ * Rust) e gera, para cada elemento, o bloco [ELEMENT_i] com as
+ * chaves que o Hamster le — as mesmas da traducao antiga
+ * (antigos/WolfTranslate.h): tag=, label=, x=, y=, width=, height=.
+ * A diferenca: pela lei do WolfStorm, width/x saem em vw e
+ * height/y em vh, sempre.
+ */
+#include "DogHat.h"
+#include "WolfStormTranslate2D.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    char *buf;
+    size_t len;
+    size_t cap;
+    int ok;
+} Buffer;
+
+static void buf_add(Buffer *b, const char *text)
+{
+    size_t n;
+    if (!b->ok || text == NULL) return;
+    n = strlen(text);
+    if (b->len + n + 1 > b->cap) {
+        size_t cap = b->cap ? b->cap * 2 : 1024;
+        char *grown;
+        while (cap < b->len + n + 1) cap *= 2;
+        grown = (char *)realloc(b->buf, cap);
+        if (grown == NULL) { b->ok = 0; return; }
+        b->buf = grown;
+        b->cap = cap;
+    }
+    memcpy(b->buf + b->len, text, n + 1);
+    b->len += n;
+}
+
+static void buf_addf(Buffer *b, const char *fmt, const char *value)
+{
+    char tmp[512];
+    if (value == NULL) value = "";
+    snprintf(tmp, sizeof(tmp), fmt, value);
+    buf_add(b, tmp);
+}
+
+/* Preset de um elemento: o corpo do bloco [ELEMENT_i]. */
+static void gerar_elemento(const WolfNode *node, Buffer *out, size_t index)
+{
+    char tmp[256];
+    const Element *e = &node->element;
+
+    snprintf(tmp, sizeof(tmp), "[ELEMENT_%zu]\n", index);
+    buf_add(out, tmp);
+    snprintf(tmp, sizeof(tmp), "parent_index=%d\n",
+             node->parent_id == NULL ? -1 : 0);
+    buf_add(out, tmp);
+    buf_addf(out, "parent_id=%s\n", node->parent_id);
+    snprintf(tmp, sizeof(tmp), "depth=%zu\n", node->depth);
+    buf_add(out, tmp);
+    snprintf(tmp, sizeof(tmp), "child_count=%zu\n", node->children_count);
+    buf_add(out, tmp);
+
+    buf_addf(out, "id=%s\n", e->core.id);
+    buf_addf(out, "tag=%s\n", element_tag_name(e->tag));
+    buf_addf(out, "label=%s\n", e->core.html.text);
+    if (e->core.html.href != NULL) buf_addf(out, "href=%s\n", e->core.html.href);
+    if (e->core.script.onclick != NULL)
+        buf_addf(out, "onclick=%s\n", e->core.script.onclick);
+
+    /* Lei vw/vh: x/largura em vw, y/altura em vh. */
+    snprintf(tmp, sizeof(tmp), "x=%gvw\n", (double)e->base.x.value);
+    buf_add(out, tmp);
+    snprintf(tmp, sizeof(tmp), "y=%gvh\n", (double)e->base.y.value);
+    buf_add(out, tmp);
+    snprintf(tmp, sizeof(tmp), "width=%gvw\n", (double)e->base.width.value);
+    buf_add(out, tmp);
+    snprintf(tmp, sizeof(tmp), "height=%gvh\n", (double)e->base.height.value);
+    buf_add(out, tmp);
+
+    if (e->core.style.background_color != NULL)
+        buf_addf(out, "background_color=%s\n", e->core.style.background_color);
+    if (e->core.style.color != NULL)
+        buf_addf(out, "color=%s\n", e->core.style.color);
+    snprintf(tmp, sizeof(tmp), "layer=%d\nvisible=%d\nopacity=%g\nz_index=%d\n",
+             e->base.layer, e->base.visible ? 1 : 0,
+             (double)e->base.opacity, e->base.z_index);
+    buf_add(out, tmp);
+    buf_add(out, "\n");
+}
+
+static void gerar_no(const WolfNode *node, Buffer *out, size_t *counter)
+{
+    size_t i;
+    gerar_elemento(node, out, (*counter)++);
+    for (i = 0; i < node->children_count; i++)
+        gerar_no(&node->children[i], out, counter);
+}
+
+char *doghat_gerar_frontend(const WolfTree *tree, DogHatResultado *resultado)
+{
+    Buffer out = {NULL, 0, 0, 1};
+    size_t counter = 0;
+    if (tree == NULL || tree->root == NULL) return NULL;
+    gerar_no(tree->root, &out, &counter);
+    if (!out.ok) { free(out.buf); return NULL; }
+    if (resultado != NULL) {
+        resultado->elementos_traduzidos = (int)counter;
+        resultado->violacoes_vw_vh =
+            (int)wolfstorm_contar_violacoes_vw_vh(tree);
+    }
+    return out.buf;
+}
+
+static void gerar_eventos_no(const WolfNode *node, Buffer *out, int *count)
+{
+    size_t i;
+    const Element *e = &node->element;
+    if (e->core.id != NULL && e->core.script.onclick != NULL) {
+        char tmp[512];
+        snprintf(tmp, sizeof(tmp), "    { \"%s\", \"%s\" },\n",
+                 e->core.id, e->core.script.onclick);
+        buf_add(out, tmp);
+        (*count)++;
+    }
+    for (i = 0; i < node->children_count; i++)
+        gerar_eventos_no(&node->children[i], out, count);
+}
+
+char *doghat_gerar_backend(const WolfTree *tree, DogHatResultado *resultado)
+{
+    Buffer out = {NULL, 0, 0, 1};
+    int count = 0;
+    if (tree == NULL || tree->root == NULL) return NULL;
+    buf_add(&out,
+        "/*\n"
+        " * ARQUIVO GERADO PELO DOGHAT — NAO EDITAR NA MAO.\n"
+        " * Tabela de eventos do BatGalaxy: id do elemento -> acao.\n"
+        " * Registre com batgalaxy_start(batgalaxy_eventos,\n"
+        " * BATGALAXY_EVENTOS_COUNT).\n"
+        " */\n"
+        "#ifndef BATGALAXY_GERADO_H\n"
+        "#define BATGALAXY_GERADO_H\n\n"
+        "#include \"BatGalaxy.h\"\n\n"
+        "static const BatGalaxyEvent batgalaxy_eventos[] = {\n");
+    gerar_eventos_no(tree->root, &out, &count);
+    buf_add(&out,
+        "};\n\n"
+        "#define BATGALAXY_EVENTOS_COUNT \\\n"
+        "    (sizeof(batgalaxy_eventos) / sizeof(batgalaxy_eventos[0]))\n\n"
+        "#endif /* BATGALAXY_GERADO_H */\n");
+    if (!out.ok) { free(out.buf); return NULL; }
+    if (resultado != NULL) resultado->eventos_gerados = count;
+    return out.buf;
+}
+
+static int gravar(const char *caminho, const char *texto)
+{
+    FILE *fp;
+    if (caminho == NULL || texto == NULL) return 1;
+    fp = fopen(caminho, "w");
+    if (fp == NULL) return 1;
+    fputs(texto, fp);
+    fclose(fp);
+    return 0;
+}
+
+int doghat_traduzir_tela(const WolfTree *tree,
+                         const char *destino_frontend,
+                         const char *destino_backend,
+                         DogHatResultado *resultado)
+{
+    DogHatResultado local = {0, 0, 0};
+    char *frontend = doghat_gerar_frontend(tree, &local);
+    char *backend = doghat_gerar_backend(tree, &local);
+    int erro = 0;
+
+    if (frontend == NULL || backend == NULL) erro = 1;
+    if (!erro) erro = gravar(destino_frontend, frontend);
+    if (!erro) erro = gravar(destino_backend, backend);
+
+    free(frontend);
+    free(backend);
+    if (resultado != NULL) *resultado = local;
+    return erro;
+}
