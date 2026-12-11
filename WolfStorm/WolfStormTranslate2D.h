@@ -23,4 +23,12 @@
  */
 char *wolfstorm_traduzir(const WolfTree *tree);
 
+/*
+ * LEI DO WOLFSTORM: os elementos do front-end sao TODOS em vw e vh.
+ * Sem isso nao ha responsividade. O DogHat garante essa lei na
+ * traducao: largura em vw, altura em vh, posicao x em vw, y em vh.
+ * Esta funcao conta quantos elementos violam a lei (0 = tela valida).
+ */
+size_t wolfstorm_contar_violacoes_vw_vh(const WolfTree *tree);
+
 #endif /* WOLFSTORM_TRANSLATE_2D_H */

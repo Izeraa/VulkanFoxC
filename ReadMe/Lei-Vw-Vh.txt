@@ -1,0 +1,37 @@
+VULKANFOX — LEI DO WOLFSTORM: TUDO EM VW E VH
+Registro feito em 2026-12-11, a partir da explicacao do Anderson.
+
+======================================================================
+A LEI
+======================================================================
+
+Os elementos do front-end do WolfStorm sao, por lei, TODOS em
+vw e vh:
+
+  - largura e posicao x  -> vw (% da largura da tela)
+  - altura e posicao y   -> vh (% da altura da tela)
+
+Sem isso nao ha responsividade: um elemento em px fica do mesmo
+tamanho numa tela grande e numa tela de celular, e a tela quebra.
+Em vw/vh, a mesma tela se adapta a qualquer tamanho sem ser
+reescrita — que e o objetivo central do VulkanFox.
+
+======================================================================
+O QUE ISSO SIGNIFICA PARA O DOGHAT
+======================================================================
+
+O DogHat, tradutor do WolfStorm, precisa garantir a lei:
+
+  1. A saida gerada (FrontEnd_Vulkan.txt) so emite largura/x em vw
+     e altura/y em vh.
+  2. Elemento declarado em outra unidade (px, %, cm) e violacao
+     da lei: o tradutor conta e reporta as violacoes em vez de
+     gerar uma tela que nao responde.
+  3. A validacao em C e wolfstorm_contar_violacoes_vw_vh()
+     (WolfStorm/WolfStormTranslate2D.h): 0 = tela valida.
+
+Os exemplos do Rust ja seguem a lei: calculadora, cena3d e
+menu_hamburguer declaram tudo em vw/vh. A sintaxe antiga em C
+(styleATT com "280px", mobileATT com numeros) e justamente o
+contorno de quando nao havia blocos — e a prova de por que a lei
+existe: precisava declarar a tela duas vezes, desktop e mobile.

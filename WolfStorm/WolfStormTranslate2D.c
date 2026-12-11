@@ -93,3 +93,22 @@ char *wolfstorm_traduzir(const WolfTree *tree)
     if (!out.ok) { free(out.buf); return NULL; }
     return out.buf;
 }
+
+static size_t contar_violacoes_no(const WolfNode *node)
+{
+    size_t i, total = 0;
+    const Element *e = &node->element;
+    if (e->base.width.unit != LENGTH_VW) total++;
+    if (e->base.height.unit != LENGTH_VH) total++;
+    if (e->base.x.unit != LENGTH_VW) total++;
+    if (e->base.y.unit != LENGTH_VH) total++;
+    for (i = 0; i < node->children_count; i++)
+        total += contar_violacoes_no(&node->children[i]);
+    return total;
+}
+
+size_t wolfstorm_contar_violacoes_vw_vh(const WolfTree *tree)
+{
+    if (tree == NULL || tree->root == NULL) return 0;
+    return contar_violacoes_no(tree->root);
+}
