@@ -81,3 +81,26 @@ classicos.
   - A declaracao do bloco (BlocoEsquerda/BlocoDireita/BlocoBaixo)
     entra na traducao do DogHat como propriedade do elemento,
     para o BatGalaxy saber o que transformar.
+
+======================================================================
+5. TAMANHOS PADRAO E NOMES
+======================================================================
+
+Decisao do Anderson (2026-12-11): nos casos de hamburguer, o
+padrao e o bloco aberto ocupar 30% da tela. Como a sidebar aberta
+cresce na horizontal, isso e largura de 30vw com altura cheia de
+100vh — vale para o BlocoEsquerda e para o BlocoDireita.
+
+Os nomes tambem se ajustam para acompanhar: a propriedade declara
+o bloco e o lado (BlocoEsquerda / BlocoDireita / BlocoBaixo), e as
+acoes do BatGalaxy seguem o mesmo lado:
+  toggle_sidebar        hamburguer da esquerda (BlocoEsquerda)
+  toggle_sidebar_right  hamburguer da direita (BlocoDireita)
+  toggle_menu_baixo     menu de baixo (BlocoBaixo)
+
+Menu estilo Windows/Xubuntu: tamanho ainda nao decidido pelo
+Anderson. Proposta registrada para ele aprovar ou ajustar:
+largura de ate 30vw (mesma familia dos hamburgueres) e altura de
+ate 60vh, abrindo para cima a partir da barra de baixo, com
+rolagem se os itens nao couberem. As constantes no BatGalaxy.h
+marcam esses valores como proposta.

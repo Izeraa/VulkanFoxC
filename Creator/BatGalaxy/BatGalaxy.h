@@ -37,6 +37,19 @@
 extern "C" {
 #endif
 
+/*
+ * Tamanhos padrao dos blocos responsivos (decisao do Anderson):
+ * hamburguer aberto ocupa 30% da tela — largura de 30vw, altura
+ * cheia de 100vh. Vale para BlocoEsquerda e BlocoDireita.
+ * O menu de baixo estilo Windows/Xubuntu ainda nao tem tamanho
+ * decidido; a proposta registrada e largura de ate 30vw e altura
+ * de ate 60vh, abrindo para cima a partir da barra de baixo.
+ */
+#define BATGALAXY_HAMBURGUER_ABERTO_VW 30.0f
+#define BATGALAXY_HAMBURGUER_ABERTO_VH 100.0f
+#define BATGALAXY_MENU_BAIXO_LARGURA_VW 30.0f /* proposta, a decidir */
+#define BATGALAXY_MENU_BAIXO_ALTURA_MAX_VH 60.0f /* proposta, a decidir */
+
 /* Uma linha da tabela de eventos gerada para uma tela. */
 typedef struct {
     const char *element_id; /* id do elemento no WolfStorm */
