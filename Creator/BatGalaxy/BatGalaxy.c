@@ -62,6 +62,14 @@ int batgalaxy_dispatch(BatGalaxyState *state, const char *action)
         state->sidebar_open = !state->sidebar_open;
         return 1;
     }
+    if (strcmp(action, "toggle_sidebar_right") == 0) {
+        state->sidebar_right_open = !state->sidebar_right_open;
+        return 1;
+    }
+    if (strcmp(action, "toggle_menu_baixo") == 0) {
+        state->menu_baixo_open = !state->menu_baixo_open;
+        return 1;
+    }
     if (strcmp(action, "toggle_dropdown") == 0) {
         state->dropdown_open = !state->dropdown_open;
         return 1;

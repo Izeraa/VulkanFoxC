@@ -17,7 +17,9 @@
  * (screen/backend/) e incluida e registrada com batgalaxy_start.
  *
  * Acoes internas ja prontas (iguais as do HamsterInput do Rust):
- *   "toggle_sidebar"    abre/fecha a sidebar (menu hamburguer)
+ *   "toggle_sidebar"    abre/fecha a sidebar (hamburguer esquerda)
+ *   "toggle_sidebar_right" abre/fecha a sidebar da direita
+ *   "toggle_menu_baixo" menu de baixo estilo Xubuntu/Windows antigo
  *   "toggle_dropdown"   abre/fecha o dropdown
  *   "layer:<nome>"      troca a camada atual
  *   "screen:<nome>"     troca a tela atual (SPA)
@@ -43,7 +45,9 @@ typedef struct {
 
 /* Estado minimo das respostas internas do front-end. */
 typedef struct {
-    int sidebar_open;          /* 1 = sidebar aberta */
+    int sidebar_open;          /* 1 = sidebar esquerda aberta */
+    int sidebar_right_open;    /* 1 = sidebar direita aberta */
+    int menu_baixo_open;       /* 1 = menu de baixo aberto */
     int dropdown_open;         /* 1 = dropdown aberto */
     const char *current_layer; /* camada atual ("layer:<nome>") */
     const char *current_screen;/* tela atual ("screen:<nome>") */
