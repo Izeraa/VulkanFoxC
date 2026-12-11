@@ -1,0 +1,36 @@
+VULKANFOX — SCREEN 1: CONFIGURACOES (HOJE E FUTURO)
+Registro feito em 2026-12-11, a partir da explicacao do Anderson.
+
+======================================================================
+HOJE
+======================================================================
+
+Por padrao, a Screen 1 e a tela de configuracao. Hoje ela ja tem
+o modo de responsividade da interface:
+  Automatico / Computador / Celular
+(engine_action ui_mode:auto, ui_mode:pc, ui_mode:cell).
+
+======================================================================
+FUTURO: CONFIGURACOES DE JOGO NA ENGINE
+======================================================================
+
+Se alguem fizer um jogo na engine, a Screen 1 de configuracoes
+deve permitir mudar coisas do jogo e da engine, por exemplo:
+
+  - resolucao da tela;
+  - tela cheia / janela;
+  - qualidade grafica;
+  - volume de musica e efeitos;
+  - controles (teclas e botoes);
+  - idioma;
+  - acessibilidade (tamanho de fonte, contraste);
+  - modo de responsividade (automatico/computador/celular).
+
+A tela de configuracao e declarada em WolfStorm como qualquer
+outra screen, em vw/vh, e as respostas sao do BatGalaxy: cada
+opcao declara sua acao (ex.: config:resolucao:1920x1080), e o
+backend aplica e guarda a escolha para a proxima abertura.
+
+Assim, quem faz um jogo na engine nao precisa construir a tela de
+configuracoes do zero: ela ja vem como Screen 1 padrao, e o jogo
+so acrescenta as opcoes proprias dele.
