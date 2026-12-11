@@ -1,0 +1,59 @@
+VULKANFOX — SCREENS NOVAS, TURTLEBACKEND E HAREBACKEND
+Registro feito em 2026-12-11, a partir da explicacao do Anderson.
+
+======================================================================
+1. GERAR SCREEN DEPOIS QUE O PROGRAMA JA FOI GERADO
+======================================================================
+
+O Anderson fez um esquema para gerar uma screen nova mesmo depois
+que o programa ja foi gerado: a screen nova vai para uma pasta na
+raiz do projeto (Screen ou ScreenNew — a grafia exata ainda sera
+confirmada; hoje nao ha nenhuma das duas na raiz do VulkanFoxC),
+e a pessoa pode colocar essa screen no projeto com o numero que
+quiser, por exemplo como numero 2.
+
+Ou seja: as Screens 0 e 1 sao as do projeto (a 0 e a principal,
+cujo arquivo main pode ser escolhido — ver screen0.txt), e as
+seguintes nascem desse esquema, sem precisar regenerar o programa
+inteiro.
+
+======================================================================
+2. QUEM LISTA AS SCREENS: TURTLEBACKEND
+======================================================================
+
+A responsabilidade de listar as screens fora da 0 e da 1 e do
+TurtleBackend (backend/Turtle/, em C).
+
+Ele conversa com o terminal para criar e listar as pastas do
+projeto:
+    Screen/N/FrontEnd/shaders/   interface da pagina N
+    Screen/N/BackEnd/            dados da pagina N
+    Filebox/Categoria/Subject/   modelos e propriedades
+
+Regras dele: nada chama exit/abort (falha vira codigo + aviso),
+comandos sem shell para nao haver injecao, e operacao recusada
+de proposito (ex.: a Screen ja existe) nao altera nada.
+
+======================================================================
+3. QUEM LIDA COM O DINAMICO: HAREBACKEND
+======================================================================
+
+O HareBackend (backend/Hare/, em Rust) serve para lidar com as
+coisas dinamicas, no papel que seria do GLib — classes, objetos,
+propriedades e heranca do Filebox — mas mais rapido que o GLib,
+sem o overhead de GObject, com ABI estavel para dlopen e a regra
+de que a UI nunca para.
+
+======================================================================
+4. RESUMO DAS RESPONSABILIDADES
+======================================================================
+
+  Screen 0          tela principal; arquivo main escolhivel
+  Screen 1          segunda tela do projeto
+  Screen 2, 3, ...  geradas pelo esquema de screen nova e
+                    colocadas no projeto pela pessoa
+  TurtleBackend     cria e lista as pastas das screens (fora 0/1)
+  HareBackend       o dinamico: classes/objetos/propriedades,
+                    no lugar do GLib
+  BatGalaxy         backend do WolfStorm: respostas e blocos
+                    responsivos de cada tela
