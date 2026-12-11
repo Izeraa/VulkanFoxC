@@ -44,3 +44,22 @@ e os telefones espelham os do Rust:
 Como os telefones em C sao headers, o Build em Rust conversa com
 eles compilando/chamando os programas de cada parte — o contrato
 (NOME, OFERECE, ping/pong) e o mesmo, so muda o fio.
+
+======================================================================
+POR QUE ESSE SISTEMA EXISTE (motivos do Anderson)
+======================================================================
+
+1. Sem esse esquema, ligar uma parte na outra exigiria caminhos
+   absolutos do projeto — o caminho completo na maquina de quem
+   desenvolve. Isso quebra em qualquer outro computador e amarra
+   o projeto a uma pasta especifica.
+
+2. Nao da para depender de caminho relativo do tipo "volte duas
+   pastas, entre na pasta tal e conecte com o subprojeto"
+   (../../Creator/DogHat/...). Se uma pasta muda de lugar, todas
+   as ligacoes que apontavam para ela quebram juntas.
+
+Com os telefones, nenhuma pasta conhece o caminho da outra: cada
+uma so atende a propria conexao, e quem conhece o mapa do projeto
+inteiro e um so — o Build. Mover uma pasta vira mudar um lugar
+so, nao cacar referencias espalhadas pelo codigo.
