@@ -1,0 +1,46 @@
+VULKANFOX — CONEXOES: OS TELEFONES DO BUILD
+Registro feito em 2026-12-11, a partir da explicacao do Anderson.
+
+======================================================================
+COMO FUNCIONA
+======================================================================
+
+No VulkanFoxRUST, todo arquivo Conexao<Nome>.rs e um "telefone"
+para o Build: cada pasta tem o seu, e e por ele que o Build
+conversa com aquela parte do projeto.
+
+As pastas nao falam direto umas com as outras. Quem liga para
+quem e sempre o Build, no meio:
+
+  WolfStorm  ->  Build  ->  DogHat
+  DogHat     ->  Build  ->  BatGalaxy
+  BatGalaxy  ->  Build  ->  Hamster
+  ... e assim por diante.
+
+Ou seja: o WolfStorm liga para o Build, o Build liga para o
+DogHat, o DogHat responde para o Build, o Build liga para o
+BatGalaxy. Nenhuma pasta precisa saber onde a outra mora; cada
+uma so precisa atender o proprio telefone.
+
+Cada Conexao oferece o mesmo contrato minimo:
+  - NOME: quem atende;
+  - OFERECE: a lista do que aquela parte sabe fazer/entregar;
+  - ping() -> "pong": prova que a parte esta viva;
+  - as funcoes proprias daquela parte (ex.: traduzir no WolfStorm).
+
+======================================================================
+NO PROJETO EM C
+======================================================================
+
+Nao tem problema o build ser em Rust no VulkanFoxC — pelo
+contrario: shell script seria mais chato. O build.rs que ja existe
+no repositorio (Squirrel Build System) continua sendo o maestro,
+e os telefones espelham os do Rust:
+
+  WolfStorm/ConexaoWolfStorm.h          (ja criado)
+  Creator/DogHat/ConexaoDogHat.h
+  Creator/BatGalaxy/ConexaoBatGalaxy.h
+
+Como os telefones em C sao headers, o Build em Rust conversa com
+eles compilando/chamando os programas de cada parte — o contrato
+(NOME, OFERECE, ping/pong) e o mesmo, so muda o fio.
