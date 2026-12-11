@@ -1,0 +1,115 @@
+VULKANFOX — ESPELHAMENTO DA ORGANIZAÇÃO: RUST -> C
+Registro feito em 2026-12-11, a partir da decisão do Anderson.
+Estado: mapa de organização. Nenhum arquivo existente foi movido ou
+apagado nesta etapa; primeiro o mapa, depois as mudanças, uma a uma.
+
+======================================================================
+1. A DECISÃO
+======================================================================
+
+A organização do VulkanFoxC deve espelhar a do VulkanFoxRUST, e os
+comandos também, na medida do possível. A versão em C vira uma cópia
+organizada da versão em Rust — mantendo tudo que for possível.
+
+Observação do Anderson: na pasta Creator, espelhar SOMENTE o DogHat
+e o BatGalaxy. Lá no Rust também tem GLSL, FBX, Blender e muita
+outra coisa que NÃO entra neste espelhamento.
+
+Exceção já registrada: não reescrever a engine Hamster do Rust em
+C, porque em C ela já é nativa (Hamster_Window). Espelha-se a
+organização e os contratos, não uma reescrita sem ganho.
+
+======================================================================
+2. MAPA RUST -> C
+======================================================================
+
+VulkanFoxRUST              VulkanFoxC (hoje)          Destino no C
+-------------------------  -------------------------  ----------------
+WolfStorm/                 Lib_Wolf/                  WolfStorm/
+  DSL/front-end 2D           DSL/telas/widgets          (renomear depois,
+  Attributes/Elements/       em headers C               com calma)
+  Layers/Tree/Translate/
+  Examples/
+
+Creator/DogHat*            (não existe como pasta)    Creator/DogHat/
+  tradutor do WolfStorm      tradução misturada         tradutor do
+  *no Rust: WolfStorm-       no Lib_Wolf/               WolfStorm em C
+  Translate2D + presets
+  Creator/DogRock
+
+Creator/BatGalaxy/         backend/                   Creator/BatGalaxy/
+  backend do WolfStorm,      headers de backend         backend +
+  gera BatGalaxy.rs ->       misturados                 gerador do arquivo
+  BatGalaxy.bin                                         em screen/backend/
+
+FoxHat/                    FoxHat/                    FoxHat/
+  DSL 3D (futuro 3D,         experimento Rust           manter; 3D futuro,
+  não modelagem)             solto                      não modelagem
+
+Hamster/                   Hamster_Window/            Hamster_Window/
+  runtime: janela,           núcleo C nativo:           manter nativo;
+  layout, input,             janela Wayland,            espelhar só
+  backend runtime            Vulkan, input, fontes      organização/contratos
+
+Libraries/                 Libs/ + Fonts/ + data/     Libraries/
+  Backend, Fonts, data       dependências vendorizadas  (agrupar depois)
+
+README/ (numerado)         ReadMe/                    ReadMe/
+  documentação               documentação               manter nome atual;
+                                                        adaptar os textos
+                                                        do Rust para o C
+
+Output/2D/Screen/<n>/      Output/                    Output/2D/Screen/<n>/
+  FrontEnd/ + BackEnd/       saídas e cópias            {FrontEnd,BackEnd}/
+  (gerado, com prova)        misturadas                 gerado separado;
+                                                        prova em docs/provas/
+
+Build.rs + Build           build.rs + build_tool      um orquestrador só,
+  orquestrador de build      + a.sh (commit/push)       com os mesmos
+                                                        comandos do Rust
+
+NÃO espelhar do Creator/: GLSL, FBX/UFBX, Blender, GLTF e demais
+subprojetos pesados. Se um dia forem necessários no C, entram por
+decisão separada, um de cada vez.
+
+======================================================================
+3. ORDEM DO TRABALHO
+======================================================================
+
+Fase 1 — Mapa e esqueleto (esta etapa)
+  - Este documento em ReadMe/.
+  - Pastas novas com README próprio: Creator/DogHat/,
+    Creator/BatGalaxy/ e WolfStorm/, explicando o papel de cada
+    uma e o que vai morar ali. Nada é movido ainda.
+
+Fase 2 — Respostas do front-end no C
+  - Contrato de eventos igual ao do Rust: elemento carrega a ação
+    como texto (ex.: onclick = "toggle_sidebar") e o runtime sabe
+    responder (toggle_sidebar, toggle_dropdown, trocar de tela...).
+  - BatGalaxy em C gera o arquivo em screen/backend/ com a tabela
+    de eventos, espelhando o BatGalaxy.rs/.bin do Rust.
+
+Fase 3 — Mover com calma
+  - Lib_Wolf/ -> WolfStorm/, backend/ -> Creator/BatGalaxy/,
+    Libs/ + Fonts/ + data/ -> Libraries/, sempre em commits
+    pequenos e verificáveis, atualizando includes e comandos.
+  - .gitignore nos dois repositórios: target/, Output/ gerado,
+    binários e logs fora do Git; prova visual em docs/provas/.
+
+Fase 4 — Comandos iguais
+  - Um único orquestrador de build nos dois, com os mesmos nomes
+    de comando/menu, adaptados à linguagem.
+  - README principal dos dois com a mesma estrutura e a mesma
+    prova mínima: abrir uma tela WolfStorm, clicar, responder,
+    navegar para outra tela e voltar.
+
+======================================================================
+4. REGRAS DO ESPELHAMENTO
+======================================================================
+
+  1. Só mexo no VulkanFoxC. O VulkanFoxRUST é leitura e referência.
+  2. Nada é apagado sem o Anderson ver e aprovar.
+  3. Arquivo gerado nunca se mistura com código escrito à mão.
+  4. Cada mudança em commit pequeno, com mensagem clara.
+  5. Se o C e o Rust divergirem de propósito, a divergência fica
+     documentada aqui, com o motivo.
