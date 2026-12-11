@@ -1,0 +1,8 @@
+# FrontEnd_Wayland.txt — Gerado pelo WolfTranslate
+# Data: 2026-11-26
+
+[EVENTS]
+
+[HANDLERS]
+window.onresize=resize_window()
+window.onclose=exit_app()

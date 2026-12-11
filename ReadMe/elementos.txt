@@ -1,0 +1,72 @@
+🎯 Alvo 1 — Janelas HTML-like (apps simples)
+O que tu já tem funcionando:
+head, foot, body, sidebar, dropdown, hamburger
+button, text, message, divbox
+Formulários (input, checkbox, slider, select, toggle, progress, spinner)
+Multimídia (image, video, audio)
+🎯 Alvo 2 — Apps profissionais (Photoshop/Kdenlive/Inkscape)
+Isso é outra besta. Esses apps têm:
+Recurso
+Exemplo
+Dock panels encaixáveis
+Painel de camadas, histograma, pincéis, histórico — todos arrastáveis
+Dock areas
+Regiões que aceitam painéis (esquerda, direita, inferior)
+Timeline
+Kdenlive — linha do tempo com tracks, keyframes
+Split views
+Múltiplas vistas do mesmo documento (Inkscape)
+Tabbed panels
+Vários documentos em abas
+Toolbars flutuantes
+Ferramentas que viram janelinhas
+Status bar
+Rodapé com info contextual
+Menu bar
+Menu completo (File, Edit, View...)
+Rulers / guides
+Réguas e guias
+Canvas com zoom/pan
+Área central com viewport
+Property inspector
+Painel que muda conforme seleção
+Drag & drop entre painéis
+Reorganizar layout
+Layouts salvos
+Workspace "video", "photo", "audio"
+🔍 O que tu já tem pra isso (no C atual)
+Olhando os teus headers, tu já começou o Alvo 2:
+✅ FoxDock — WfDockArea, WfDockPanel, WfSpecialDock, WfTimeline
+✅ Atributos de dock — region, orientation, movable, resizable, accepts_panels, rotation_degrees, min_width/max_width, target_area
+✅ Enums — WF_DOCK_TOP/BOTTOM/LEFT/RIGHT/CENTER/HEAD/FOOT/SPECIAL
+✅ Integração com camadas — dock funciona nas camadas 2D
+Mas olha o que falta (e isso é o que vai definir a migração pro Rust):
+Gap 1 — Runtime de docking
+O C atual só tem metadados declarativos (o usuário diz "esse painel quer ficar à direita"). Não tem:
+Hit-test de drop zones
+Animação de encaixe
+Split de dock areas (um dock vira dois quando solta outro em cima)
+Persistência de layout (salvar workspace)
+Preview durante drag
+Gap 2 — Timeline
+WfTimeline existe como struct vazia (typedef struct { WfElementBase base; } WfTimeline;). Falta:
+Tracks
+Keyframes
+Playhead
+Zoom temporal
+Snap
+Gap 3 — Canvas com viewport
+Não tem um elemento "viewport" com:
+Zoom (wheel)
+Pan (middle-click drag)
+Coordenadas mundo↔tela
+Rulers
+Gap 4 — Menu bar
+Não tem WfMenuBar, WfMenu, WfMenuItem, WfMenuItemSeparator.
+Gap 5 — Status bar
+Não tem WfStatusBar com slots dinâmicos.
+Gap 6 — Toolbars flutuantes
+Não tem WfToolbar que pode virar janela
+
+WfMenuBar, WfMenu, WfMenuItem.
+WfTextArea / WfEditor

@@ -1,0 +1,1 @@
+[Em Andamento]ja foi resolvido em rust porem em c  é pedente batgalaxy  backend na screen para funcionamento dinamico de FrontEnd

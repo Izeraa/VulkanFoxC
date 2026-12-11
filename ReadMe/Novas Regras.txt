@@ -1,0 +1,36 @@
+------------------------------------
+Entendi, e concordo com a direção: um núcleo estático, tipado e previsível, com o dinâmico em cima dele, em fronteiras bem marcadas. Foi assim que a base chegou até aqui, com a árvore validada, os .txt determinísticos, elementos estáticos sem free e a Regra #1 de a UI nunca parar. Um núcleo assim aguenta módulos dinâmicos sem virar bagunça.
+
+Quando você mandar os dois arquivos, vou olhar principalmente estes pontos:
+
+A fronteira. Onde o dinâmico encosta no núcleo: quais funções são exportadas, quais tipos atravessam, quem é dono de cada memória e quem libera.
+Falha segura. Se um módulo não carregar, faltar um símbolo ou devolver NULL, a engine só avisa e continua, sem exit() nem abort().
+Sem estado duplicado. Um header incluído na engine e também carregado como .bin duplica as variáveis globais, uma cópia de cada lado.
+Versão e compatibilidade. Algum jeito de a engine saber que o módulo carregado "fala a mesma língua" que ela, para uma mudança em uma struct não corromper memória em silêncio.
+O que fica no núcleo. Nada do dinâmico mexe no que já funciona (WolfStorm*, Hamster_*).
+
+Pode mandar. Ajuda me dizer em uma frase o que cada um faz e se a engine vai carregá-los em tempo de execução com dlopen ou se vão ser compilados junto dela. Com isso eu leio já sabendo o que o arquivo pretende ser.
+
+Duas coisas ficam em espera e não travam nada: o grep das cores (SRGB/UNORM no Hamster_Vulkan.c) e o do texto da mensagem, que consertam o visual lavado e o texto quase preto.
+-----------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+---------------------------------------------------------------------------
+O que o Turtle precisa de fato: a Filebox hoje é um conjunto de propriedades em texto, comandos por nome e arquivos de modelo. Ela passou limpa no ASan. O que falta, se você quiser "classes de verdade", são quatro coisas:
+
+propriedades tipadas (texto, inteiro, decimal, booleano) com padrão e limites;
+herança simples (um Subject herda da classe da Category);
+aviso quando uma propriedade muda;
+tudo isso sem dependência nova.
+
+Isso dá cerca de 300 linhas de C que eu posso escrever e testar do mesmo jeito. O Blender faz algo parecido: os dados ficam em structs estáticas (DNA) e há uma camada de descrição por cima (RNA). É um núcleo estático com dinamismo em cima, que é o que você descreveu.
+
+Quando eu reconsideraria: se você decidir usar GStreamer para os elementos de áudio e vídeo (que é GObject, então o GLib já viria junto), ou se quiser bindings automáticos para várias linguagens. Mesmo nesses casos, eu isolaria o GLib num módulo só, atrás da fronteira do Hamster_Backend, sem deixá-lo encostar no WolfStorm.

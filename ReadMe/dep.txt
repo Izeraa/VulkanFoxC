@@ -1,0 +1,29 @@
+
+sudo apt-get install gcc
+sudo apt install build-essential gdb g++
+
+
+sudo apt install -y \
+  build-essential \
+  gcc \
+  make \
+  pkg-config \
+  git \
+  curl \
+  wget \
+  ca-certificates \
+  rustc \
+  cargo \
+  wayland-protocols \
+  libwayland-dev \
+  libwayland-bin \
+  libxkbcommon-dev \
+  libvulkan-dev \
+  vulkan-tools \
+  vulkan-validationlayers \
+  glslang-tools \
+  spirv-tools \
+  mesa-vulkan-drivers \
+  libsqlite3-dev \
+
+

@@ -1,0 +1,617 @@
+==================================================================
+DOCUMENTAÇÃO DO PROJETO — VulkanFox / Hamster / WolfStorm / FoxHat
+Versão de 26/11/2026
+==================================================================
+
+COMO LER ESTE DOCUMENTO
+  Tudo aqui foi conferido nos arquivos que você enviou (código C e ls -R).
+  [?]   = não consegui confirmar (o arquivo não foi enviado ou não está claro).
+  [OK]  = conferido por teste ou compilação neste ambiente.
+  [NÃO TESTADO] = escrito/ajustado, mas não pôde ser compilado aqui (falta Vulkan/Wayland).
+  Os arquivos que NÃO li e, portanto, descrevo só pelo nome: build.rs, build_tool, tudo em
+  FoxHat/, WolfStormGLSL/src, WolfStormGLTF/src, backend/*.h, backend/*.rs, Turtle e Hare.
+
+ÍNDICE
+   1. Visão geral
+   2. Arquitetura
+   3. Estrutura de pastas
+   4. Fluxo de execução (do main ao loop)
+   5. Módulos da engine (Hamster_Window/)
+   6. Formatos de arquivo (FrontEnd_Vulkan.txt, conf.txt, mode.conf)
+   7. Sistema de camadas
+   8. Backends (Turtle e Hare)
+   9. Importador glTF
+  10. Pipeline 3D: módulos prontos e presets
+  11. Ideia: conversão 3D → SVG
+  12. Testes e como compilar
+  13. Convenções de código e glossário
+  14. Estado atual, pendências e roadmap
+
+
+==================================================================
+1. VISÃO GERAL
+==================================================================
+  O projeto é uma engine para criar programas 2D e 3D no Linux, com:
+    • Janela via Wayland (xdg-shell) e desenho via Vulkan.
+    • Uma UI declarada por DSLs (linguagens do projeto), não escrita à mão:
+        - WolfStorm  🐺  parecida com HTML (estrutura e aparência), escrita em C.
+        - FoxHat     🦊  parecida com JS (lógica declarativa), escrita em Rust.
+        - GLSL       🦓  compilação de shaders para SPIR-V (crate Rust, via Naga).
+    • Um BACKEND separado da UI (Turtle e Hare), carregado em tempo de execução.
+    • Camadas: 3D nas camadas 1..150, 2D nas 151..200 (mais 1D e 9L).
+    • Integração com arquivos de modelo 3D: glTF 2.0 (.gltf/.glb) já existe;
+      FBX (.fbx) está planejado.
+
+  Nomes:
+    VulkanFox      nome do produto e do executável (VulkanFox.bin).
+    Hamster        nome da engine em C (pasta Hamster_Window/, prefixos hw_/Hw/HW_).
+    WolfStorm      DSL de interface (pasta Lib_Wolf/).
+    FoxHat         DSL de lógica (pasta FoxHat/).
+
+  Objetivo do primeiro programa construído com ela (decisão registrada):
+    Ativar animações de modelos 3D e gravar como anime/vídeo ou exportar como jogo.
+    NÃO é para modelar nem criar esqueletos (isso se faz fora, no Blender, e se importa em
+    .glb/.fbx). O Blender fica fora do programa.
+
+
+==================================================================
+2. ARQUITETURA
+==================================================================
+  2.1 Caminho da UI (do código ao pixel)
+
+      wolf.c  (DSL WolfStorm em C)
+         │   SyntaxWolfstorm.rs + WolfTranslate.h / WolfTranslate3D.h
+         ▼
+      FrontEnd_Vulkan.txt  +  FrontEnd_Wayland.txt      (texto, schema [ELEMENT_N])
+         │   lidos por Hamster_Parse.c
+         ▼
+      Hamster_Window (engine): Parse → Layout → Render → Vulkan → tela
+                                         ▲
+                                  Wayland (janela, mouse, teclado)
+
+  2.2 Engine e backend separados
+      A engine só desenha a UI e trata o input. Os dados e as pastas ficam num backend
+      carregado por dlopen/dlsym, com ABI versionada:
+
+        TurtleBackend.bin   backend 1, "estático". Exporta turtle_abi_version() (esperado: 1)
+                            e turtle_screen_next(root). A UI EXIGE este backend.
+        Hare                backend 2, "dinâmico" (camada FoxHat). OPCIONAL; ainda não é
+                            aberto pelo loader. Agora escrito em Rust.
+        libwolfstorm_gltf.so   importador glTF (crate Rust), também por dlopen.
+
+      IMPORTANTE: os arquivos .bin de backend são BIBLIOTECAS COMPARTILHADAS (ELF
+      "shared object") com extensão .bin. Só o VulkanFox.bin é executável.
+
+  2.3 Quem faz o quê (resumo das linguagens)
+      C     engine (Hamster_*), WolfStorm, Turtle (e antes o Hare).
+      Rust  build.rs/build_tool, FoxHat, Hare, WolfStormGLSL, WolfStormGLTF, módulos Syntax*.rs.
+      GLSL  shaders-fonte em shaders/ e WolfStormGLSL/shaders/ (compilados para .spv).
+
+
+==================================================================
+3. ESTRUTURA DE PASTAS (resumo; o detalhe está no Estrutura.txt)
+==================================================================
+  Ultimate/                    raiz do projeto
+  ├── build.rs, build_tool, build.log    build (Rust); gera Output/
+  ├── wolf.c                      tela principal (Screen 0) em WolfStorm
+  ├── test3d.c                    testes de Camera/Clock/Png
+  ├── Hamster_Window/             engine em C (headers e fontes; ver seção 5)
+  ├── Lib_Wolf/                   DSL WolfStorm (headers .h, Syntax em Rust, WolfScreen/)
+  ├── FoxHat/                     DSL FoxHat em Rust (+ crate HareBackend)
+  ├── WolfStormGLSL/              crate Rust: GLSL → SPIR-V (naga), presets de shader
+  ├── WolfStormGLTF/              crate Rust: importador glTF 2.0 (gera libwolfstorm_gltf.so)
+  ├── shaders/                    shaders-base em GLSL (ghost.vert/frag/textfrag)
+  ├── Libs/                       stb_truetype.h, xdg-shell (cliente Wayland)
+  ├── backend/                    Turtle/, Hare/, DataRabbit, EagleHeart, DBHEART, Filebox...
+  ├── data/                       rabbit.txt, juca.sqlite
+  ├── Fonts/                      Comfortaa-Bold.ttf, Emoji.ttf
+  ├── ScreenNew/                  (vazia) provável molde de novas telas [?]
+  ├── ReadMe/                     notas pessoais e documentação
+  └── Output/2D/                  SAÍDA do build, a aplicação pronta:
+        VulkanFox.bin, TurtleBackend.bin
+        Libraries/{FrontEnd, BackEnd, fonts, conf, data}
+        Screen/{0,1}/{FrontEnd, BackEnd}      telas (SPA)
+        Filebox/Category/Subject/Models, Music
+
+  Output hoje tem só 2D/. As saídas 1D, 9L, 3D e 3DMAX ainda não foram geradas.
+
+  O programa descobre onde está pela localização do próprio executável (/proc/self/exe),
+  então a pasta Output/2D/ pode ser movida e rodada de qualquer diretório.
+
+
+==================================================================
+4. FLUXO DE EXECUÇÃO
+==================================================================
+  4.1 main() — Hamster_EntryPoint.c
+      1. Imprime o banner.
+      2. hw_create(1280, 720)             cria o contexto (HwContext).
+      3. hw_load_default_artifacts(ctx)   carrega FrontEnd, shaders, estilo, blobs.
+         Se algo faltar, avisa e a engine continua.
+      4. print_info(ctx)                  elementos, foco, 3D ativo, animações.
+      5. hw_run(ctx)                      loop principal.
+      6. hw_destroy(ctx)                  libera tudo.
+
+  4.2 hw_create (Hamster_Window.c)
+      Descobre os caminhos (HwPaths), inicializa os estados (Parse, Vulkan, Wayland, Input),
+      lê conf.txt (layout_mode) e mode.conf (faixa de camadas) e inicia o sistema de
+      camadas em execução.
+
+  4.3 hw_run
+      a) Se o backend Turtle estiver carregado: pergunta o próximo índice de Screen.
+      b) hw_load_main_screen: carrega a Screen 0 (home) e guarda seus menus.
+      c) hw_wayland_init e registro dos callbacks (hit_test, dispatch_click, on_key).
+      d) hw_vulkan_init, descriptor pool, carga da fonte (atlas), pipelines, framebuffers,
+         command buffers, sincronização e vertex buffers.
+      e) Loop:
+           - hw_wayland_dispatch()
+           - se a janela foi redimensionada: grava resolução no conf.txt, refaz o layout
+             (hw_ui_layout) e recria a swapchain
+           - calcula delta_ms (relógio monotônico) e chama hw_input_tick_animations
+           - hw_vulkan_render_frame(); se pedir, recria a swapchain
+      f) Ao sair: libera Vulkan, Wayland e o resto (hw_destroy).
+
+  4.4 Telas (Screens, estilo SPA)
+      • Screen 0 = home. Telas filhas podem manter os menus (head, foot, sidebar,
+        hamburger) da Screen 0 e trocar só o body (screen_main_menus).
+      • hw_switch_screen(ctx, N) troca de tela; hw_go_to_home e hw_go_to_config
+        (Screen 1) são atalhos.
+      • Um botão navega com  on_pointer_button=screen:N  no FrontEnd_Vulkan.txt.
+      • Os arquivos de cada tela ficam em  <root>/Screen/N/FrontEnd/  e  .../BackEnd/.
+
+  4.5 Caminhos (Hamster_Paths.c)
+      root = pasta do executável. Daí saem (relativos a root):
+        Libraries/FrontEnd/FrontEnd_Vulkan.txt, FrontEnd_Wayland.txt, Style.txt
+        Libraries/FrontEnd/shaders/ghost.vert.spv, ghost.frag.spv, ghost.textfrag.spv
+        Libraries/FrontEnd/shaders/presets/
+        Libraries/BackEnd/{BackEnD,Extras,Basic,egleheart,DBHEART}.bin, rabbit.txt,
+                          rabbit.sqlite, Module%u.bin
+        Libraries/fonts/Comfortaa-Bold.ttf, Emoji.ttf     Libraries/conf/
+        Screen/   Filebox/   Music/
+      Layout "flat" (1D/9L): se Libraries/FrontEnd não existir, usa Screen/0/FrontEnd,
+      fonts/ e conf/ na raiz.
+      ATENÇÃO: vários destes nomes NÃO existem hoje em Output/2D (ver seção 14).
+
+
+==================================================================
+5. MÓDULOS DA ENGINE (Hamster_Window/)
+==================================================================
+  Regra geral: HwContext é opaco. Ele é definido SÓ em Hamster_Window.c; os outros módulos
+  usam os accessors hw_context_get_* declarados em Hamster_Window.h.
+
+  Hamster_Types.h        Fonte única de tipos: constantes (HW_MAX_ELEMENTS 256, camadas),
+                         enum HwTag, struct HwElement, HwUiState, HwModule.
+                         HwTag: BUTTON, DROPDOWN_BUTTON, HAMBURGER_BUTTON, DROPDOWN, SIDEBAR,
+                         BODY, TEXT, MESSAGE, DIV, CHILDREN, HEAD, FOOT, BODY3D, LAYER,
+                         CONNECTED_BOX, FLYING_BOX, FULLBOX, WINDOW_CONTROL, DOCK_AREA,
+                         DOCK_PANEL, SPECIAL_DOCK, TIMELINE.
+  Hamster_Window.h/.c    Ciclo de vida (hw_create/hw_run/hw_stop/hw_destroy), HwContext,
+                         accessors, grava a resolução (conf.txt), ações de janela
+                         (minimizar, maximizar), modo 3D.
+  Hamster_Parse.h/.c     Lê FrontEnd_Vulkan.txt ([ELEMENT_N]), valida o FrontEnd_Wayland.txt,
+                         carrega shaders SPIR-V, estilo, blobs, módulos dinâmicos, telas
+                         (Screens), e abre os backends (Turtle/Hare) por dlopen.
+                         Também calcula o layout (regiões, docks, modo responsivo).
+  Hamster_Render.h/.c    Visibilidade, hit-test e montagem dos vértices (retângulos
+                         arredondados com 108 vértices cada, texto pelo atlas da fonte,
+                         malha glTF projetada). Ordena por e->layer (inserção estável, em
+                         um array LOCAL de índices; NÃO reordena o array de elementos).
+                         Respeita as camadas em execução (escondida, solo, trava).
+  Hamster_Vulkan.h/.c    Instância, superfície Wayland, dispositivo, swapchain, render pass,
+                         pipelines (retângulo e texto), framebuffers, command buffers,
+                         sincronização (2 quadros em voo), vertex buffers
+                         (retângulos: HW_MAX_ELEMENTS*108 = 27.648 vértices; texto: 32.768),
+                         descriptor pool para a fonte, recriação da swapchain.
+                         Vértice 2D = 8 floats (pos2, uv2, cor4).
+  Hamster_Wayland.h/.c   Conexão, xdg-shell, janela, ponteiro e teclado (xkbcommon),
+                         redimensionar pelas bordas (8 px), maximizar, só o botão esquerdo
+                         gera clique. Chama callbacks (hit_test, dispatch_click, on_key)
+                         registrados pelo Window.c.
+  Hamster_Input.h/.c     Clique, teclado (Tab, Shift+Tab, ESC), foco, dropdown/sidebar,
+                         ações de engine (ver 5.1). Animações: só placeholder.
+  Hamster_Font.h         Carrega TTF e monta o atlas (single-header sobre stb_truetype).
+  Hamster_Paths.h/.c     Caminhos dinâmicos via /proc/self/exe (seção 4.5).
+  Hamster_Gltf.h/.c      Ponte para o importador glTF (seção 9).
+  Hamster_EntryPoint.c   main() (seção 4.1).
+  SyntaxHamster.rs       Módulo/compilador Rust da engine [?].
+  SyntaxWayland.rs       Módulo/compilador Rust do Wayland.
+
+  Módulos novos em C (single-header, sem Vulkan), detalhados nas seções 7 e 10:
+  Hamster_Layers.h       Camadas em tempo de execução.
+  Hamster_Camera.h       Câmera 3D e transformação de modelo.
+  Hamster_Presets3D.h    Árvore de presets do pipeline 3D.
+  Hamster_Clock.h        Relógio de passo fixo.
+  Hamster_Png.h          Gravador de PNG.
+  Hamster_Input_internal.h  Definição única de HwInputState.
+
+  5.1 Ações de clique (Hamster_Input.c), na ordem em que são tratadas
+      1. Comandos de camada:  engine_action = "layer:..."   (seção 7)
+      2. Navegação:           on_pointer_button = "screen:N"
+      3. Controles de janela automáticos: minimizar, maximizar, fechar.
+      4. engine_action da timeline: timeline:add_video, timeline:add_audio (marcam o estado);
+         timeline:record e timeline:cut apenas imprimem "backend não conectado".
+      5. engine_action de modo de UI: ui_mode:auto, ui_mode:pc, ui_mode:cell.
+      6. Gatilhos de hambúrguer (target_sidebar) e dropdown (trigger_id).
+      7. IDs reservados: btn_home, btn_config, btn_close.
+      8. Senão: dá foco ao elemento clicado.
+      Teclas: Tab = próximo foco, Shift+Tab = foco anterior, ESC = fecha o app.
+      Ponteiro: hover/hit-test de movimento ainda é um TODO (hw_input_dispatch_pointer_move).
+
+
+==================================================================
+6. FORMATOS DE ARQUIVO
+==================================================================
+  6.1 FrontEnd_Vulkan.txt
+      Texto com seções  [ELEMENT_N]  (N = 0, 1, 2...; até 256 elementos). Cada seção tem
+      linhas chave=valor. Chaves que o parser lê:
+
+        Identidade e texto:   id, tag, label, text_align
+        Posição e tamanho:    x, y, width, height
+        Layout:               layout_x, layout_y, layout_width, layout_height,
+                              layout_parent_id, mobile_x, mobile_y, mobile_width,
+                              mobile_height
+        Aparência:            fg_rgba, bg_rgba, font_size, border_radius
+        Camada:               layer
+        Estado/estrutura:     open, direction, side, trigger_id, target_sidebar
+        Docks:                dock_enabled, dock_region, dock_orientation, dock_width,
+                              dock_height, dock_min_width, dock_max_width,
+                              dock_min_height, dock_max_height, dock_rotation,
+                              dock_movable, dock_resizable, dock_accepts_panels,
+                              dock_target_area
+        Responsivo:           responsive, responsive_breakpoint, mobile_sidebars,
+                              mobile_side_docks
+        Ações:                engine_action (até 31 caracteres), on_pointer_button,
+                              on_pointer_motion, on_pointer_enter, on_pointer_leave,
+                              on_keyboard_key, on_change, on_focus, on_blur
+        Modelo 3D:            asset_file (caminho relativo ao app ou absoluto),
+                              asset_format  (hoje só "gltf2")
+
+      Exemplos:
+        on_pointer_button=screen:1        abre a Screen 1
+        engine_action=layer:toggle:157    mostra/esconde a camada 157
+        engine_action=ui_mode:pc          força o layout de desktop
+
+  6.2 conf.txt  (Libraries/conf/conf.txt)
+      Gravado pela engine quando a janela é redimensionada:
+        turtle_backend=TurtleBackend.bin
+        data_format=DataRabbit
+        dynamic_backends=disabled
+        window_width=..   window_height=..   resolution=LARGURAxALTURA
+        layout_mode=pc | cell | auto
+      Na leitura, "pc"/"desktop" = desktop; "cell"/"mobile" = celular; o resto = auto.
+
+  6.3 mode.conf  (Libraries/conf/mode.conf, ou <root>/conf/mode.conf)
+      Formato antigo (ainda válido):   layer_min=N   layer_max=N
+      Formato novo (acrescentado pelo sistema de camadas; o leitor antigo ignora):
+        mode=2d|3d|3dmax|1d|9l|custom
+        solo=N
+        hidden=157,160        camadas escondidas
+        locked=12             camadas travadas
+        name.1=cenário        nome de camada
+      Se a faixa incluir camadas até 150, o modo 3D da engine é ligado.
+
+
+==================================================================
+7. SISTEMA DE CAMADAS  (Hamster_Layers.h)
+==================================================================
+  Espelha a tabela WF_LAYERS do WolfStorm (WolfStormStructure.h); as 210 bandas foram
+  conferidas por script e batem.
+
+  Faixas:  1..150 = 3D | 151..200 = 2D | 201 = 1D (MiniApp) | 202..210 = 9L (LightApps)
+  Ordem de desenho: número MAIOR desenha POR CIMA.
+
+  Modos:
+    2D     151..200
+    3D       1..150
+    3DMAX    1..200   (3D e 2D juntos)  [assumido: igual ao WF_MODE_EDIT3D / "200L"]
+    1D     201        9L  202..210       CUSTOM  faixa livre
+
+  Bandas 2D (nomes): 151 SHADOW, 152 CHROME, 153 STRUCT, 154 STRUCT_TOP, 156 SIDEBAR,
+    157 ELEMENT, 158 BOX, 159 CONTENT, 166 TRIGGER, 167 POPOVER, 173 OVERLAY,
+    174 BACKDROP, 175 MODAL, 183 TEXT, 184 TEXT_POPOVER, 185 TEXT_OVERLAY,
+    186 TEXT_MODAL, 191 TOOLTIP, 192 TOAST, 200 DEBUG, 201 MINIAPP, 202 LIGHTAPP_BASE.
+  As camadas 3D (1..150) não têm bandas definidas; só dá para dar nomes livres.
+
+  O que muda com o programa rodando:
+    modo/faixa; mostrar, esconder, alternar; travar (continua desenhada, não recebe clique);
+    solo (só uma camada aparece); renomear; mover um elemento de camada; salvar/ler.
+
+  Comandos de texto (cabem em engine_action, 31 caracteres):
+    layer:mode:2d|3d|3dmax|1d|9l      layer:range:MIN:MAX
+    layer:show:N   layer:hide:N   layer:toggle:N
+    layer:lock:N   layer:unlock:N
+    layer:solo:N   layer:solo:off     layer:reset
+    Resultado: ações que não começam com "layer:" seguem para outros módulos;
+    "layer:" inválido é recusado (não vaza para outro módulo).
+
+  Funções principais:
+    hw_layers_init/reset, set_mode, set_range, import_range, set_visible, toggle, set_locked,
+    set_solo, set_name, is_drawn, accepts_input, needs_3d, apply_ui, assign (mover elemento),
+    count, action (comandos), save/load (mode.conf), help (texto para a caixa de
+    instruções) e dump.
+
+  Ligação com a engine (aplicada nos arquivos):
+    Hamster_Window.c   guarda HwLayerState no HwContext; lê o mode.conf ao iniciar.
+    Hamster_Render.c   não desenha camada escondida/fora do solo/fora da faixa; o hit-test
+                       ignora camada travada.
+    Hamster_Input.c    dispatch_click chama hw_layers_action(engine_action).
+  Faltam: a caixa dinâmica de instruções na UI, botões de modo/visibilidade, e definir o
+  que significa cada camada 3D.
+  Estado: 74 verificações passam [OK]. Window.c e Render.c só foram checados com headers
+  falsos do Vulkan/Wayland [NÃO TESTADO de verdade].
+
+
+==================================================================
+8. BACKENDS
+==================================================================
+  8.1 Carregamento (Hamster_Parse.c, hw_load_runtime_backends)
+      Procura TurtleBackend.bin em <root>/ e em <root>/Libraries/BackEnd/, abre com dlopen
+      e confere turtle_abi_version() == 1. Se o Turtle falhar, a UI não sobe (é exigido).
+      O Hare é opcional; o espaço no estado existe (hare_backend_handle) mas ainda não é aberto.
+
+  8.2 Turtle  (backend/Turtle/)  — backend 1, estático
+      TurtleBackend.h       contrato (ABI): declarações turtle_*. NÃO vira bin.
+      TurtleBackend.c       implementação → TurtleBackend.bin (compilar como
+                            biblioteca compartilhada: -shared -fPIC).
+      TurtleBackendCLI.c    ferramenta de linha de comando (tem seu próprio main); se virar
+                            bin, é um executável separado e opcional, só para desenvolvimento.
+      Função: descobrir e manter as pastas Screen/ e Filebox/ (turtle_screen_next).
+      Recomendação registrada: 3 fontes, 1 binário de runtime.
+
+  8.3 Hare  (backend/Hare/, FoxHat/HareBackend/)  — backend 2, dinâmico
+      Agora em Rust (HareBackend.rs; crate FoxHat/HareBackend com lib.rs e datarabbit.rs).
+      Os fontes em C antigos estão em backend/Hare/Nova pasta/ (HareBackend.c/.h,
+      HareHost.c, HareTest.c, HareTurtleTest.c) [LEGADO].
+      Função: camada dinâmica da DSL FoxHat [?].
+
+  8.4 Dados
+      DataRabbit (banco em texto; versão .h e .rs), datarabbit_arraydynamic.h (adaptador),
+      DBHEART.h, EagleHeart.h, Filebox (filebox.h), Module_ONE/TWO/TREE.h (módulos do usuário).
+      Banco de dados: data/rabbit.txt e data/juca.sqlite [?].
+
+
+==================================================================
+9. IMPORTADOR glTF
+==================================================================
+  Crate Rust WolfStormGLTF  →  libwolfstorm_gltf.so  (formatos .gltf e .glb).
+  Hamster_Gltf.c carrega a biblioteca por dlopen (procura em BackEnd/ e Libraries/BackEnd/).
+  Se ela estiver ausente ou o asset falhar, imprime o motivo e a UI 2D continua.
+
+  ABI exportada pelo Rust (usada pelo C):
+    vfox_gltf_load, vfox_gltf_primitive_count, vfox_gltf_get_bounds, vfox_gltf_free,
+    vfox_gltf_copy_primitive_vertices, vfox_gltf_copy_primitive_indices,
+    vfox_gltf_get_primitive
+  Vértice: 12 floats = 48 bytes (posição3, normal3, uv2, cor4).
+  Como um elemento pede um modelo:  tag body3d, asset_file=<caminho>, asset_format=gltf2.
+
+  Estado atual: PROVA DE CONCEITO. hw_gltf_append_projected projeta os vértices de modo
+  oblíquo (x + z*0,5; y + z*0,35) dentro do retângulo do elemento, só com a cor do vértice.
+  Não há câmera real, profundidade, textura nem luz. A ABI só entrega geometria (nada de
+  esqueleto, pesos ou animação). A cada quadro a malha é copiada do Rust e reprojetada na CPU.
+  Se o modelo passar do limite do buffer, é cortado em silêncio.
+  PENDENTE: a libwolfstorm_gltf.so ainda não é copiada para Output/2D/.
+
+
+==================================================================
+10. PIPELINE 3D: MÓDULOS PRONTOS E PRESETS
+==================================================================
+  Estes módulos são single-header em C, SEM Vulkan, e ainda NÃO estão ligados ao Vulkan
+  nem ao loop do Window.c. Foram testados isoladamente [OK].
+
+  10.1 Hamster_Camera.h
+      Convenções: matrizes coluna-major (m[coluna*4 + linha]), mundo destro (+X direita,
+      +Y cima, a câmera olha para -Z), clip do Vulkan (profundidade 0..1 e Y invertido,
+      já embutido na projeção). Usar depth compare LESS e clear de profundidade = 1.0.
+      Tipos:   HwVec3, HwMat4, HwCamera (target, distance, yaw, pitch, fovy, znear, zfar,
+               ortho, ortho_height), HwTransform (position, rotation, scale).
+      Vetores: hw_vec3, _add, _sub, _scale, _dot, _cross, _normalize.
+      Matrizes: hw_mat4_identity, _mul, _translate, _scale, _rotate_x/_y/_z, _look_at,
+               _perspective, _ortho, _mul_point.
+      Câmera orbital: hw_camera_init, _eye, _view, _proj, _view_proj, _mvp.
+      Modelo: hw_transform_init, hw_transform_matrix  (= T * Ry * Rx * Rz * S;
+              rotation: x = pitch, y = yaw, z = roll, em radianos).
+      Projeção de ponto: hw_project_point(vp, ponto, largura, altura, &sx, &sy, &depth)
+              (também servirá ao conversor SVG).
+      A matriz MVP de cada modelo = proj * view * model (hw_camera_mvp).
+
+  10.2 Hamster_Presets3D.h  — árvore de presets (estilo WolfTree)
+      Hamster3D
+      ├─ pipeline  shaders + estado fixo: unlit, flat, toon, depth, outline
+      │            (outline = 2º passe, casco invertido, cull de frente)
+      ├─ output    preview_720 (1280x720@30), tela_16x9_1080 (1920x1080@30),
+      │            tela_9x16_1080 (1080x1920@30), video_16x9_24 (1920x1080@24),
+      │            foto_16x9_4k (3840x2160, 1 fps)
+      ├─ camera    frente, tres_quartos, perfil, topo, ortho_frente
+      │            (todas enquadram o modelo pela esfera que o contém)
+      ├─ sun       meio_dia, tarde, contraluz (direcionais) e estudio (sol pequeno)
+      ├─ look      unlit, flat_suave, anime3 (3 faixas, contorno 1,5 px), anime2,
+      │            profundidade
+      └─ scene     preview, anime_16x9, anime_9x16, foto_16x9, depth_debug
+                   (cada cena combina um item de cada grupo, por NOME)
+      Funções: hw_p3d_find_*, hw_p3d_scene_resolve, hw_p3d_build_camera,
+               hw_p3d_frame_bounds, hw_p3d_tree_validate, hw_p3d_tree_print, hw_p3d_spv_path,
+               e checks por folha (hw_p3d_*_check).
+      A validação confere faixas de valores, nomes únicos, referências das cenas,
+      look.shading == pipeline.shading e a existência do pipeline "outline" quando há contorno.
+      Sol: direção = do objeto PARA o sol; size 0 = direcional, size > 0 = sol pequeno.
+      ATENÇÃO: os presets citam shaders que AINDA NÃO FORAM ESCRITOS:
+        mesh3d.vert, unlit.frag, flat.frag, toon.frag, depth.frag, outline.vert, outline.frag
+      (esperados como .spv na pasta de presets de shaders).
+      Para editar presets, altere as tabelas dentro do bloco HAMSTER_PRESETS3D_IMPLEMENTATION.
+
+  10.3 Hamster_Clock.h
+      HwClock com passo fixo. Dois modos:
+        tempo real  hw_clock_advance(&c, dt_real_s) → quantos passos de 1/fps rodar
+                    (limite HW_CLOCK_MAX_STEPS = 5; descarta o atraso depois de pausa longa).
+        captura     hw_clock_capture_step(&c) avança EXATAMENTE 1 quadro; o tempo da animação
+                    é hw_clock_time = frame / fps, sem deriva (1 hora a 24 fps = 3600,0 s).
+      O Hamster_Window.c ainda usa delta_ms variável (falta ligar).
+
+  10.4 Hamster_Png.h
+      hw_png_write_rgba(caminho, largura, altura, pixels_rgba, stride) e
+      hw_png_bgra_to_rgba. Sem compressão: arquivo válido mas grande (1080p ≈ 8 MB).
+      Para arquivos menores, trocar por stb_image_write.h ou pela crate png (mesma API).
+      Usar #define HAMSTER_PNG_IMPLEMENTATION em UM .c do projeto.
+      O que falta: a GPU entregar os pixels (render fora da tela + cópia para a CPU).
+
+  10.5 Parte Vulkan que falta (pontos de Hamster_Vulkan.c, números da versão enviada)
+      • swapchain: imageUsage só COLOR_ATTACHMENT; acrescentar TRANSFER_SRC (ou renderizar
+        fora da tela).
+      • render pass: acrescentar anexo de profundidade (D32_SFLOAT ou D24_UNORM_S8) e recriá-lo
+        junto com a swapchain.
+      • vértices: hoje pos2; o 3D precisa de pos3 + normal + uv + cor (48 bytes).
+      • push constants: 64 bytes para a matriz MVP.
+      • framebuffers: anexar a imagem de profundidade; clear de profundidade = 1.0.
+      • buffer de vértices/índices próprio para o 3D (sugestão de partida: ~1 milhão de
+        vértices e ~3 milhões de índices, cerca de 36 MiB), enviado à GPU uma vez.
+      • shaders 3D (acima), compilados com o WolfStormGLSL ou glslangValidator.
+
+
+==================================================================
+11. IDEIA: CONVERSÃO 3D → SVG (projeto futuro, não implementado)
+==================================================================
+  (Documento próprio: Ideia_SVG.txt)
+  • Objetivo: transformar o modelo 3D em imagem vetorial feita de camadas com ids, em estilo
+    de designer (poucas formas, cores chapadas), em 16:9 e 9:16.
+  • Princípio: o olho não distingue detalhe abaixo de certo tamanho; o limite depende da
+    distância de visão, não só do dpi. No conversor isso vira "detalhe mínimo" medido em
+    pixels do tamanho final (sugestão: 1 a 2 px). Regiões menores são fundidas na vizinha.
+  • Pipeline: câmera → agrupar triângulos por peça → luz quantizada em faixas (ex.: 3 por
+    peça) → fundir polígonos vizinhos da mesma faixa → simplificar contornos → contorno de
+    silhueta → SVG com um grupo <g id="..."> por camada. Ids: peça_luz, peça_meio, peça_sombra.
+  • Luz: parâmetros separados da câmera (direção/posição, tamanho, cor); saturação, brilho e
+    tom aplicados depois da quantização.
+  • Animação: camadas diferentes por quadro. SVG não tem páginas; formato de trabalho
+    sugerido: um SVG por quadro, em <modelo>.img/<clipe>/<quadro>.svg, com um manifesto.
+    O formato .sla do Scribus (páginas + camadas) só se o SVG ficar pesado.
+  • Regra de desenho: se existe imagem pronta para (modelo + clipe + quadro + câmera + sol),
+    desenha a imagem; senão renderiza o 3D real, sem truques. Primeiro vem o 3D real.
+  • O orquestrador de layers (tilesets, camada sobre camada) é um projeto à parte.
+  • Local previsto: crate Rust nova (ex.: WolfStormVector), ligada por dlopen.
+
+
+==================================================================
+12. TESTES E COMO COMPILAR
+==================================================================
+  12.1 Testes (compilados com -Wall -Wextra -Wpedantic -Werror)
+      test3d.c         32 verificações: câmera, rotações/TRS, relógio, PNG.
+                       gcc -std=gnu11 -Wall -Wextra -Wpedantic -Werror -O2 test3d.c -o test3d -lm
+      test_layers.c    74 verificações do sistema de camadas.
+                       gcc -std=gnu11 -Wall -Wextra -Wpedantic -Werror -O2 test_layers.c -o test_layers
+      test_presets3d.c 28 verificações dos presets. Precisa do other_tu.c (2º arquivo que
+                       só inclui o header, para testar o link) — NÃO está no disco:
+                       gcc ... test_presets3d.c other_tu.c -o test_presets3d -lm
+      Sugestão: mover os testes para uma pasta testes/ fora de Hamster_Window/.
+
+  12.2 O que foi compilado de verdade [OK] (sem avisos, -Wall -Wextra):
+      Hamster_Input.c, Hamster_Parse.c, Hamster_Gltf.c, Hamster_Paths.c, Hamster_EntryPoint.c
+      e os testes acima.
+      NÃO TESTADO de verdade: Hamster_Window.c, Hamster_Render.c, Hamster_Vulkan.c,
+      Hamster_Wayland.c (faltam os headers do Vulkan/Wayland no ambiente de análise).
+      Window.c e Render.c passaram só por checagem com headers falsos.
+
+  12.3 Build do projeto
+      build.rs → build_tool; o log fica em build.log; a saída vai para Output/2D/.
+      Não li o build.rs, então não descrevo seus passos [?].
+      Dependências que o código exige: Vulkan, Wayland (cliente + xdg-shell), xkbcommon,
+      stb_truetype.h (em Libs/), dlfcn (libdl), Rust (cargo) para as crates, e um compilador
+      de shaders (o ReadMe antigo cita glslangValidator para os shaders-base).
+      Rodar: ./VulkanFox.bin dentro de Output/2D/ (ou de qualquer lugar; ele acha a pasta
+      Libraries/ ao lado do executável).
+      Verificações úteis:
+        file Output/2D/VulkanFox.bin          (esperado: executável)
+        file Output/2D/TurtleBackend.bin      (esperado: shared object)
+        nm -D Output/2D/TurtleBackend.bin | grep turtle_
+
+
+==================================================================
+13. CONVENÇÕES DE CÓDIGO E GLOSSÁRIO
+==================================================================
+  Convenções
+    • Prefixos: hw_ (funções), Hw (tipos), HW_ (constantes) na engine; wf_/Wf/WF_ no WolfStorm;
+      vfox_gltf_ na ABI do glTF; turtle_ na ABI do Turtle; hw_p3d_ nos presets 3D;
+      hw_layers_ nas camadas.
+    • Cada módulo tem header público (.h), implementação (.c) e, quando precisa, um
+      *_internal.h (estrutura interna). HwContext é opaco; acesso só por accessors.
+    • Headers de arquivo único usam #define NOME_IMPLEMENTATION em UM .c
+      (Hamster_Font.h, Hamster_Png.h, Hamster_Presets3D.h); Hamster_Layers.h, Camera.h e
+      Clock.h são inteiros em static inline.
+    • Não declarar "extern" dentro de funções: incluir Hamster_Window.h / Hamster_Parse.h.
+    • Cabeçalhos de arquivo em português, com bloco "CORREÇÕES APLICADAS".
+    • engine_action: no máximo 31 caracteres úteis (HW_MAX_ACTION = 32).
+
+  Glossário
+    Hamster        engine em C.                 VulkanFox  produto/binário.
+    WolfStorm 🐺   DSL de interface (HTML-like).  FoxHat 🦊   DSL de lógica (JS-like).
+    Turtle 🐢      backend 1 (estático).         Hare 🐇      backend 2 (dinâmico).
+    DataRabbit 🐰  banco em texto.               EagleHeart 🦅, DBHEART  módulos de dados.
+    Filebox        sistema de arquivos do app (Filebox/Category/Subject/Models).
+    Screen         tela do SPA (Screen/N).       Layer      camada de desenho (1..210).
+    Preset         conjunto de parâmetros nomeado (shader, câmera, sol, aparência, cena).
+    Tree           estrutura validável e imprimível (WolfTree, Hamster3D).
+    Squirrel       nome que aparece em SyntaxHamster.rs e no log do hw_run [?].
+
+
+==================================================================
+14. ESTADO ATUAL, PENDÊNCIAS E ROADMAP
+==================================================================
+  14.1 O que funciona hoje
+      • UI 2D com Wayland + Vulkan, elementos, texto, foco, dropdown/sidebar, navegação entre
+        telas (SPA), redimensionar e maximizar, backends por dlopen (Turtle).
+      • Camadas em tempo de execução (módulo e integração aplicados; falta compilar Window/Render).
+      • Importador glTF em prova de conceito (carrega a malha e a projeta de forma oblíqua).
+      • Câmera, presets, relógio de passo fixo e gravador de PNG como módulos testados em C.
+
+  14.2 A arrumar (por ordem de importância)
+      1. libwolfstorm_gltf.so não está em Output/2D/ (o build.rs precisa copiá-la).
+      2. Hamster_Paths.c procura nomes que não existem em Output/2D:
+           BackEnD.bin/Extras.bin/Basic.bin/egleheart.bin/DBHEART.bin (no disco são .h),
+           rabbit.txt e rabbit.sqlite em BackEnd/ (no disco: Libraries/data/rabbit.txt),
+           Style.txt (não existe), Module%u.bin (no disco: Module_ONE/TWO/TREE.h).
+           Efeito: hw_load_default_artifacts devolve false e a engine segue sem esses blobs.
+      3. API do Input: o Hamster_Input.h declara 15 funções sem implementação (eventos, foco por
+         id, animações) e os nomes divergem do .c (register_listener x add_event_listener;
+         set/get_focus x focus_element/get_focused_id). Ninguém as chama hoje (sem erro de link).
+      4. Hover: hw_input_dispatch_pointer_move existe, mas ninguém o chama.
+      5. Os "extern" soltos de Hamster_Vulkan.c e Hamster_Wayland.c ainda não foram trocados.
+      6. Hamster_Parse.c tem a própria hw_sort_key_ (igual à de hw_layers_sort_key).
+      7. Limpeza: backend/Hare/Nova pasta/ (C legado), backend/Nova pasta/, Lib_Wolf/OutPut/
+         (vazia), Lib_Wolf/Arquivo compactado.zip, backend/Arquivo de texto.txt,
+         backend/eagleheart1.h, backend/egleheart.h; backend.h x BackEnD.h (só muda a caixa).
+      8. Testes dentro de Hamster_Window/ e other_tu.c ausente.
+
+  14.3 Roadmap do 3D (cada passo depende do anterior)
+      #  Componente                                   Situação
+      1  Câmera                                       matemática pronta; falta ligar no Vulkan
+      2  Buffer de profundidade                       falta
+      3  Textura e iluminação do 3D                   falta
+      4  Render fora da tela                          falta
+      5  Ler pixels de volta (foto)                   falta (vkCmdCopyImageToBuffer)
+      6  Passo de tempo fixo                          relógio pronto; falta ligar no Window.c
+      7  Esqueleto, pesos e clipes (skinning)         falta (ABI do glTF só entrega geometria)
+      8  Gravação (timeline:record)                   só o gancho na UI
+      9  Salvar foto em PNG                           gravador pronto; falta a GPU entregar pixels
+     10  Vídeo (ffmpeg por pipe)                      falta (o ffmpeg só codifica; quem fotografa é a engine)
+     11  Conversor 3D → SVG                           ideia registrada
+     12  FBX (ufbx em C + Hamster_Fbx.c/.h)           planejado, nada no disco
+     13  Exportar como jogo                           empacotar VulkanFox.bin + Libraries/ + assets (+ FoxHat)
+      Ordem sugerida: pipeline 3D com câmera e profundidade → render fora da tela e PNG → passo
+      fixo → toon/contorno → esqueleto e animação → gravação → SVG e FBX → exportar jogo.
+
+  14.4 Decisões em aberto
+      • Organização das camadas 3D (o que significa cada uma de 1 a 150).
+      • 3DMAX = 1..200 é uma suposição.
+      • Saída principal: tela ou impressão? Gravação em tempo real ou montada na timeline?
+      • Valores finais de detalhe mínimo, faixas por peça e tamanho do sol.
+      • Quem lê o SVG: a engine direto, ou o orquestrador converte para um formato compacto?
+      • Nome da crate de vetor e padrão final dos ids das camadas.
+      • Arquivos sem função confirmada: SyntaxDynamite.h, Null.h, validator.rs,
+        WolfScreen/Screen_1.c, ScreenNew/, data/juca.sqlite e os arquivos de FoxHat/.
+
+  14.5 Documentos relacionados (pasta ReadMe/)
+      Estrutura.txt   árvore detalhada de pastas e arquivos
+      Roadmap_3D.txt  estado dos componentes 3D e das camadas (seções B2 a B5)
+      Ideia_SVG.txt   conversão 3D → SVG
+
+==================================================================
+FIM
+==================================================================
