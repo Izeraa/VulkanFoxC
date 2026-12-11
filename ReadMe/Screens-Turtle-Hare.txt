@@ -13,7 +13,8 @@ e a pessoa pode colocar essa screen no projeto com o numero que
 quiser, por exemplo como numero 2.
 
 Ou seja: as Screens 0 e 1 sao as do projeto (a 0 e a principal,
-cujo arquivo main pode ser escolhido — ver screen0.txt), e as
+cujo arquivo main pode ser escolhido — ver screen0.txt; a 1 e, por
+padrao, a tela de configuracao), e as
 seguintes nascem desse esquema, sem precisar regenerar o programa
 inteiro.
 
@@ -49,7 +50,7 @@ de que a UI nunca para.
 ======================================================================
 
   Screen 0          tela principal; arquivo main escolhivel
-  Screen 1          segunda tela do projeto
+  Screen 1          tela de configuracao, por padrao
   Screen 2, 3, ...  geradas pelo esquema de screen nova e
                     colocadas no projeto pela pessoa
   TurtleBackend     cria e lista as pastas das screens (fora 0/1)
