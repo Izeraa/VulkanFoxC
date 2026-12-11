@@ -1,0 +1,110 @@
+VULKANFOX — ARQUITETURA DO SISTEMA (VERSAO C)
+Adaptado em 2026-12-11 da documentacao do VulkanFoxRUST
+(README/01 - Arquitetura.txt), ajustando o que muda de linguagem.
+Ver tambem: ReadMe/Espelhamento-Rust-C.txt e
+ReadMe/Problema-Backend-WolfStorm.txt.
+
+======================================================================
+1. VISAO GERAL
+======================================================================
+
+Engine de interface grafica nativa para Linux em C11 + Vulkan +
+Wayland, com DSL propria (WolfStorm) para definir telas de forma
+declarativa, sistema de telas tipo SPA e responsividade como
+objetivo central: a mesma tela se adapta ao tamanho, por exemplo
+sidebar virando menu hamburguer/dropdown em tela estreita.
+
+A versao em C foi o laboratorio da versao em Rust. Hoje a
+organizacao do C espelha a do Rust, mantendo tudo que for
+possivel. A engine Hamster em C e nativa e nao sera reescrita a
+partir do Rust.
+
+======================================================================
+2. SUBSISTEMAS
+======================================================================
+
+  WolfStorm/          DSL/front-end declarativo 2D: atributos,
+                      elementos, camadas, arvore de telas e
+                      exemplos. (Codigo atual em Lib_Wolf/,
+                      migrando aos poucos.)
+  Creator/DogHat/     Tradutor do WolfStorm: percorre a arvore e
+                      traduz cada elemento para o que o Hamster
+                      desenha; gera a tabela de eventos.
+  Creator/BatGalaxy/  Backend do WolfStorm: respostas do front-end
+                      (clique/eventos) e o arquivo gerado em
+                      screen/backend/.
+  FoxHat/             DSL 3D, irma do WolfStorm. Existe para o 3D
+                      futuro do VulkanFox (nao e modelagem).
+  Hamster_Window/     Runtime nativo em C: janela Wayland, Vulkan,
+                      input, layout responsivo, fontes, camadas.
+  Libraries/          Dependencias e dados (hoje Libs/, Fonts/ e
+                      data/, agrupando aos poucos).
+  Output/             Saida gerada por tela:
+                      Output/2D/Screen/<n>/{FrontEnd,BackEnd}/.
+                      Nao entra no GitHub; prova em docs/provas/.
+  ReadMe/             Documentacao numerada, como no Rust.
+
+No Creator, espelham-se somente DogHat e BatGalaxy. GLSL, FBX,
+Blender e demais subprojetos pesados do Rust nao entram.
+
+======================================================================
+3. CONTRATO DE EVENTOS (IGUAL AO RUST)
+======================================================================
+
+O elemento declara a acao como texto: onclick = "toggle_sidebar".
+A tabela gerada pelo BatGalaxy liga id do elemento -> nome da acao.
+Simbolos: batgalaxy_start, batgalaxy_action_for, batgalaxy_stop,
+batgalaxy_abi_version.
+Acoes internas prontas: toggle_sidebar, toggle_dropdown,
+layer:<nome>, screen:<nome>, window:close. Outras acoes voltam
+para a aplicacao decidir.
+
+======================================================================
+4. RESPONSIVIDADE
+======================================================================
+
+Breakpoint padrao de 720px (o mesmo do Rust, que portou do
+Hamster_Types.h do C). Unidades vw/vh na DSL. Em tela estreita, a
+sidebar ocupa ate cerca de 82% da largura e o hamburguer assume.
+A regra automatica sidebar -> hamburguer e trabalho em andamento
+nos dois projetos.
+
+======================================================================
+5. COMANDOS
+======================================================================
+
+Os comandos devem ser iguais aos do Rust na medida do possivel,
+adaptados a linguagem. No Rust: cargo build / cargo run com flags
+--creator, --render, --game, --test-mode, --check,
+--render-video e --encode-video. No C, o orquestrador unico de
+build deve oferecer as mesmas flags e os mesmos nomes de comando.
+
+Teste do BatGalaxy (verificado):
+  gcc -std=c11 -Wall -Wextra Creator/BatGalaxy/BatGalaxy.c \
+      Creator/BatGalaxy/teste_batgalaxy.c -o teste_batgalaxy
+
+======================================================================
+6. CONVENCOES
+======================================================================
+
+  - C11 com glibc, por necessidade.
+  - Blocos { } com propriedades dentro: inicializadores designados
+    do C11 sao a forma nativa mais proxima da sintaxe declarativa.
+  - Arquivo gerado nunca se mistura com codigo escrito a mao e
+    leva o aviso "NAO EDITAR NA MAO".
+  - Fallbacks sem crash; so Linux, por enquanto.
+  - Prova visual em docs/provas/; binarios prontos em Releases.
+
+======================================================================
+7. ESTADO E LIMITACOES
+======================================================================
+
+  - Respostas do front-end: contrato implementado e testado no
+    BatGalaxy em C; integracao com o input do Hamster_Window e o
+    proximo passo.
+  - Migracao de pastas (Lib_Wolf -> WolfStorm etc.) em andamento,
+    em commits pequenos.
+  - target/, binarios e Output/ antigos ainda versionados: a
+    remocao do indice e a Fase 3 do espelhamento.
+  - Texto provavelmente limitado a ASCII nas fontes atuais;
+    acentos do portugues precisam de verificacao.

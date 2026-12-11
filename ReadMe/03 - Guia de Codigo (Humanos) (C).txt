@@ -1,0 +1,44 @@
+GUIA DE CODIGO (HUMANOS) — VULKANFOX C
+Adaptado em 2026-12-11 do README/03 - Guia de Codigo (Humanos).txt
+do VulkanFoxRUST.
+
+O QUE E
+Engine de interface grafica nativa para Linux em C11 + Vulkan +
+Wayland, com a DSL WolfStorm para telas declarativas e
+responsividade no centro: sidebar vira hamburguer, menu vira
+dropdown, a mesma tela em qualquer tamanho.
+
+POR ONDE COMECAR A LER
+  1. ReadMe/Problema-Backend-WolfStorm.txt — o problema e as
+     decisoes de arquitetura.
+  2. ReadMe/Espelhamento-Rust-C.txt — como o C espelha o Rust.
+  3. WolfStorm/Examples/menu_hamburguer.c — uma tela descrita com
+     blocos { } e propriedades.
+  4. Creator/BatGalaxy/BatGalaxy.h — o contrato de respostas do
+     front-end.
+  5. Hamster_Window/ — o runtime nativo (janela, Vulkan, input).
+
+O QUE CADA PASTA FAZ
+  WolfStorm/          a tela descrita (DSL/front-end)
+  Creator/DogHat/     o tradutor da DSL
+  Creator/BatGalaxy/  o backend e as respostas ao clique
+  FoxHat/             a DSL 3D do futuro
+  Hamster_Window/     quem desenha e recebe o input
+  Output/             o gerado (fora do GitHub)
+  docs/provas/        a prova visual de que funciona
+
+COMO ADICIONAR UM ELEMENTO
+  1. Descreva o elemento na tela WolfStorm, com id e, se ele
+     responde a clique, onclick = "nome_da_acao".
+  2. Se a acao for interna (toggle_sidebar, toggle_dropdown,
+     layer:<nome>, screen:<nome>, window:close), o BatGalaxy ja
+     responde. Se for propria, trate o retorno de batgalaxy_click.
+  3. Rode o teste do BatGalaxy e registre o resultado.
+
+PROBLEMAS COMUNS
+  - Acento quebrado na tela: as fontes atuais provavelmente sao
+    ASCII; UTF-8 ainda precisa ser verificado.
+  - Arquivo gerado editado na mao: ele sera sobrescrito; mude a
+    tela WolfStorm ou o gerador, nao o gerado.
+  - Repositorio pesado: target/, binarios e Output/ antigos ainda
+    estao versionados; a limpeza e a Fase 3 do espelhamento.

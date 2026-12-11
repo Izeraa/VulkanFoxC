@@ -1,0 +1,32 @@
+VULKANFOX — CONTEXTO PARA IA (VERSAO C)
+Adaptado em 2026-12-11 do README/02 - Contexto para IA.txt do
+VulkanFoxRUST. Versao compacta para agentes de IA trabalharem no
+VulkanFoxC sem quebrar o projeto.
+
+MAPA RAPIDO
+  WolfStorm/          DSL/front-end (codigo atual em Lib_Wolf/)
+  Creator/DogHat/     tradutor do WolfStorm
+  Creator/BatGalaxy/  backend + respostas do front-end
+  FoxHat/             DSL 3D (futuro, nao modelagem)
+  Hamster_Window/     runtime nativo C: Wayland, Vulkan, input
+  Output/             gerado por tela; nao versionar; prova em
+                      docs/provas/
+  ReadMe/             documentacao; comece por
+                      Espelhamento-Rust-C.txt e
+                      Problema-Backend-WolfStorm.txt
+
+REGRAS
+  - Mexer somente no VulkanFoxC. O VulkanFoxRUST e leitura e
+    referencia de organizacao; nunca editar o Rust.
+  - No Creator, espelhar somente DogHat e BatGalaxy.
+  - Nao reescrever a engine Hamster do Rust em C: em C ela e nativa.
+  - Nada de apagar sem registrar o motivo; commits pequenos e
+    mensagens claras.
+  - Arquivo gerado (screen/backend/, Output/) nao se edita na mao.
+  - C11 + glibc. Blocos { } com propriedades via inicializadores
+    designados.
+  - Contrato de eventos igual ao Rust: onclick como texto,
+    batgalaxy_start/action_for/stop/abi_version.
+  - Manter fallbacks sem crash; assumir somente Linux.
+  - Depois de mudar codigo, compilar o teste afetado e registrar
+    o resultado. Nao afirmar que compila/roda sem verificar.
