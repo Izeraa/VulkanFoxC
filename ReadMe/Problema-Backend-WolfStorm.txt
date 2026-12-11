@@ -1,0 +1,159 @@
+VULKANFOX — PROBLEMA DE ARQUITETURA: BACKEND, BLOCOS E RESPONSIVIDADE
+Registro feito em 2026-12-11, a partir da explicação do Anderson.
+Estado: problema documentado. Isto NÃO afirma que a solução já esteja
+implementada na versão em C.
+
+======================================================================
+1. O PROBLEMA
+======================================================================
+
+Na versão em C do VulkanFox, as responsabilidades estão misturadas.
+Na versão em Rust, o projeto foi organizado melhor, separado em
+praticamente três subprojetos:
+
+  - WolfStorm  -> a DSL (Domain Specific Language), o front-end
+                  declarativo: onde a tela é descrita.
+  - DogHat     -> o tradutor do WolfStorm (nome usado pelo Anderson;
+                  na árvore do VulkanFoxRUST, esse papel aparece como
+                  WolfStormTranslate2D + presets Creator/DogRock).
+  - BatGalaxy  -> o backend do WolfStorm: cuida dos elementos da
+                  tela, da lógica e das respostas.
+
+O FoxHat é a DSL 3D, irmã do WolfStorm: existe porque, no futuro,
+o VulkanFox terá 3D (não é modelagem 3D, é interface/elementos 3D
+dentro da engine).
+
+Essa separação existe para que, quando a pessoa clica numa parte do
+front-end, ela responda. Na versão em Rust, essas respostas do
+front-end já existem. Na versão em C, ainda NÃO existem.
+
+O BatGalaxy também cria um arquivo gerado na saída para o front-end
+ler. No Rust, ele gera Output/2D/Screen/<n>/BackEnd/BatGalaxy.rs,
+compilado para BatGalaxy.bin e carregado em tempo de execução; é
+uma tabela de eventos (id do elemento -> nome da ação). No C, o
+equivalente natural é um arquivo gerado em screen/backend/
+(BatGalaxy.c ou BatGalaxy.h) com o mesmo contrato de eventos.
+Esse arquivo é gerado: não deve ser editado na mão e precisa ficar
+separado do código-fonte escrito pelo programador.
+
+Primeira tarefa do trabalho conjunto: implementar na versão em C o
+sistema de respostas do front-end, espelhando a organização da
+versão em Rust.
+
+======================================================================
+2. C TRADUZ, RUST DECLARA
+======================================================================
+
+As duas versões trabalham de forma diferente:
+
+  - Na versão em C, o WolfStorm já traduz: a descrição da tela vira
+    estruturas/código que o programa usa.
+  - Na versão em Rust, o WolfStorm é só declarativo: ele descreve a
+    tela, e a tradução/resposta fica com as outras partes.
+
+A linguagem C foi escolhida também porque é muito boa de traduzir
+para outra linguagem. A versão em C é o laboratório/rascunho que
+alimenta a versão em Rust, sem que uma anule a outra. Os dois
+repositórios devem ficar organizados de forma parecida.
+
+======================================================================
+3. BLOCOS COM CHAVES E PROPRIEDADES
+======================================================================
+
+O Anderson quer trabalhar com blocos, ou seja, com chaves de abrir
+e fechar { }, e declarar propriedades dentro desses blocos
+(estilo "propriedade: valor"), de forma parecida com HTML/CSS:
+
+  tela {
+      sidebar {
+          largura: 240
+          item { texto: "Início" }
+          item { texto: "Configurações" }
+      }
+  }
+
+O problema: a linguagem C não aceita essa sintaxe de blocos como
+declaração de tela. É preciso uma biblioteca ou técnica para isso
+(mesmo que seja uma biblioteca baixada), ou o próprio parser do
+WolfStorm lendo esse formato e traduzindo.
+
+Também é necessidade usar a biblioteca glibc (não é preferência, é
+necessidade do ambiente Linux). Isso deve ficar registrado como
+dependência do projeto, para ninguém tentar compilar em outro
+ambiente e achar que é bug.
+
+Questões em aberto:
+  - Qual biblioteca/técnica de blocos será usada em C?
+  - A sintaxe exata de propriedades (dois-pontos, igual, outro)?
+  - Como um bloco declara a resposta a um clique/evento?
+
+======================================================================
+4. RESPONSIVIDADE É O CENTRO DO VULKANFOX
+======================================================================
+
+Todo o projeto VulkanFox foi feito para ser responsivo. Na visão do
+Anderson, responsividade é o que mais falta nas linguagens e
+ferramentas de interface: a mesma tela precisa se encaixar em todo
+estilo de tela, do monitor grande à janela estreita e ao celular.
+
+Por isso, o VulkanFox precisa de REGRAS DE RESPONSIVIDADE
+declaradas junto dos elementos, por exemplo:
+
+  - uma sidebar (barra lateral) que, quando a tela fica estreita,
+    se transforma em menu hambúrguer;
+  - um menu que vira menu dropdown conforme o espaço disponível;
+  - elementos que mudam de posição, tamanho ou forma conforme a
+    largura/altura da janela, sem o programador reescrever a tela.
+
+Exemplo conceitual (sintaxe ainda a definir):
+
+  sidebar {
+      largura: 240
+      quando largura < 700 {
+          vira: menu_hamburguer
+      }
+  }
+
+Questões em aberto:
+  - Quais pontos de quebra (breakpoints) padrão existirão?
+  - Quais transformações serão regras prontas (sidebar -> hambúrguer,
+    menu -> dropdown, grade -> coluna única) e quais serão livres?
+  - A regra de responsividade mora no WolfStorm (front-end), no
+    DogHat (tradução) ou no BatGalaxy (backend)?
+
+======================================================================
+5. ORGANIZAÇÃO: O C ESPELHA O RUST
+======================================================================
+
+Decisão do Anderson: a organização do VulkanFoxC deve ser igual à
+do VulkanFoxRUST, e os comandos também, na medida do possível.
+Na prática, a versão em C vira uma cópia organizada da versão em
+Rust — o que é engraçado, porque primeiro o Rust foi cópia do C
+(vários arquivos do Rust dizem "portado de Hamster_*.h").
+
+Manter tudo que for possível:
+  - mesmos nomes de pastas e módulos (WolfStorm, Creator/DogRock,
+    Creator/BatGalaxy, Hamster, README numerado);
+  - mesma separação entre código-fonte e arquivo gerado
+    (Output/2D/Screen/<n>/{FrontEnd,BackEnd}/);
+  - mesmo contrato de eventos e comandos de build, adaptados ao C;
+  - toda a documentação do VulkanFoxRUST pode ser adaptada para o
+    VulkanFoxC, ajustando só o que muda de linguagem.
+
+Exceção importante: NÃO vale a pena reescrever a engine Hamster do
+Rust em C, porque em C ela já é nativa. O Hamster em C continua
+sendo a base; o que se espelha é a organização e os contratos, não
+uma reescrita sem ganho.
+
+======================================================================
+6. RESUMO DA DECISÃO
+======================================================================
+
+  1. Documentar o problema antes de codar (este arquivo).
+  2. Espelhar no C a separação WolfStorm / DogHat / BatGalaxy que
+     já existe no Rust.
+  3. Implementar primeiro as respostas do front-end no C.
+  4. Resolver os blocos { } com propriedades em C, registrando a
+     dependência de glibc.
+  5. Criar as regras de responsividade como parte central da DSL,
+     não como remendo posterior.
