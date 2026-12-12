@@ -141,6 +141,9 @@ pub fn compile_and_run_to(root: &Path, src_file: &str, output_dir: &Path) -> Res
         "-Wno-unused-parameter",
         "-O2",
         "-I.",
+        "-IWolfStorm",
+        "-ICreator/DogHat",
+        "-ICreator/BatGalaxy",
         "-Ibackend",
         "-ILibs",
     ]);
