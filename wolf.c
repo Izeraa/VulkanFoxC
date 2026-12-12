@@ -33,6 +33,7 @@
 
 /* Telefone de cada parte; quem conhece os caminhos e o Build. */
 #include "WolfStorm/WolfStormTree2D.h"
+#include "WolfStorm/WolfStormSyntax.h"
 #include "WolfStorm/WolfStormTranslate2D.h"
 #include "Creator/DogHat/DogHat.h"
 #include "Creator/BatGalaxy/BatGalaxy.h"
@@ -42,21 +43,6 @@
 #include "WolfStorm/WolfStormTranslate2D.c"
 #include "Creator/DogHat/DogHat.c"
 #include "Creator/BatGalaxy/BatGalaxy.c"
-
-static Element el(ElementTag tag, const char *id, const char *texto,
-                  float x_vw, float y_vh, float w_vw, float h_vh,
-                  const char *cor_fundo, const char *cor_texto)
-{
-    Element e = element_new(tag, id);
-    e.core.html.text = texto;
-    e.core.style.background_color = cor_fundo;
-    e.core.style.color = cor_texto;
-    e.base.x = length_vw(x_vw);
-    e.base.y = length_vh(y_vh);
-    e.base.width = length_vw(w_vw);
-    e.base.height = length_vh(h_vh);
-    return e;
-}
 
 static int wolf_gravar(const char *dir, const char *nome, const char *texto)
 {
@@ -79,40 +65,54 @@ int main(int argc, char **argv)
     const char *out_dir = argc > 1 && argv[1][0] ? argv[1] : "Lib_Wolf/Output";
     WolfTree tree;
     DogHatResultado resultado = {0, 0, 0};
-    Element hamburguer, sidebar, btn_config, btn_fechar;
     char *frontend, *backend;
     int erro = 0;
 
     mkdir(out_dir, 0755);
 
-    /* ---- WolfStorm declara a Screen 0 ---- */
-    wolf_tree_init(&tree);
-    wolf_tree_set_root(&tree, el(ELEMENT_DIV, "app", "", 0, 0, 100, 100,
-                                 "#111827", "#f9fafb"));
+    /* ---- WolfStorm declara a Screen 0, em blocos { } ---- */
+    DIV(app) {
+        styleatt(.background_color = "#111827", .color = "#f9fafb");
+        tamanho(100, 100);
 
-    hamburguer = el(ELEMENT_BUTTON, "hamburguer", "=", 1, 1, 10, 6,
-                    "#374151", "#f9fafb");
-    hamburguer.core.script.onclick = "toggle_sidebar";
-    wolf_tree_add_child(&tree, "app", hamburguer);
+        BUTTON(hamburguer) {
+            htmlatt(.text = "=");
+            styleatt(.background_color = "#374151", .color = "#f9fafb");
+            scriptatt(.onclick = "toggle_sidebar");
+            posicao(1, 1);
+            tamanho(10, 6);
+        }
 
-    sidebar = el(ELEMENT_NAV, "sidebar", "", 0, 0, 18, 100,
-                 "#1f2937", "#f9fafb");
-    sidebar.bloco = BLOCO_ESQUERDA; /* vira hamburguer na esquerda */
-    wolf_tree_add_child(&tree, "app", sidebar);
+        NAV(sidebar) {
+            bloco(BLOCO_ESQUERDA); /* vira hamburguer na esquerda */
+            styleatt(.background_color = "#1f2937", .color = "#f9fafb");
+            tamanho(18, 100);
 
-    btn_config = el(ELEMENT_BUTTON, "btn_config", "Configuracoes",
-                    1, 10, 16, 6, "#475569", "#ffffff");
-    btn_config.core.script.onclick = "screen:1"; /* Screen 1: configuracao */
-    wolf_tree_add_child(&tree, "sidebar", btn_config);
+            BUTTON(btn_config) {
+                htmlatt(.text = "Configuracoes");
+                styleatt(.background_color = "#475569", .color = "#ffffff");
+                scriptatt(.onclick = "screen:1"); /* Screen 1: configuracao */
+                posicao(1, 10);
+                tamanho(16, 6);
+            }
 
-    btn_fechar = el(ELEMENT_BUTTON, "btn_fechar", "Fechar",
-                    1, 18, 16, 6, "#ef777d", "#ffffff");
-    btn_fechar.core.script.onclick = "window:close";
-    wolf_tree_add_child(&tree, "sidebar", btn_fechar);
+            BUTTON(btn_fechar) {
+                htmlatt(.text = "Fechar");
+                styleatt(.background_color = "#ef777d", .color = "#ffffff");
+                scriptatt(.onclick = "window:close");
+                posicao(1, 18);
+                tamanho(16, 6);
+            }
+        }
 
-    wolf_tree_add_child(&tree, "app",
-                        el(ELEMENT_DIV, "conteudo", "Bem-vindo ao VulkanFox",
-                           20, 10, 78, 80, "#111827", "#f9fafb"));
+        DIV(conteudo) {
+            htmlatt(.text = "Bem-vindo ao VulkanFox");
+            styleatt(.background_color = "#111827", .color = "#f9fafb");
+            posicao(20, 10);
+            tamanho(78, 80);
+        }
+    }
+    wolf_syntax_montar(&tree);
 
     /* ---- DogHat traduz ---- */
     frontend = doghat_gerar_frontend(&tree, &resultado);
