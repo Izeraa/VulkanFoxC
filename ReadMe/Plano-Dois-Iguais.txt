@@ -1,0 +1,40 @@
+VULKANFOX — O PLANO DE OS DOIS SEREM IGUAIS
+Registro feito em 2026-12-12, a partir da explicacao do Anderson.
+
+O plano original do Anderson e que o VulkanFoxC e o
+VulkanFoxRUST sejam iguais: mesma organizacao, mesmos comandos,
+mesma arvore de elementos, mesmos atributos e, no possivel, a
+mesma sintaxe de escrita.
+
+Ele mesmo reconhece que talvez tenha que desistir de parte dessa
+ideia por causa de blocos, classes e propriedades: Rust tem
+structs com impl, metodos e propriedades proprias de cada
+elemento; C nao tem classes, e bloco { } em C so existe com
+macros por baixo.
+
+O que da para manter igual, e ja esta igual ou a caminho:
+  - organizacao das pastas e comandos do build;
+  - a arvore: elemento, core (html/style/script), base, filhos;
+  - os nomes: HEAD, NAV, BUTTON, htmlatt, styleatt, scriptatt;
+  - a lei vw/vh e os blocos responsivos;
+  - o contrato de eventos id -> acao do BatGalaxy;
+  - a traducao quase 1 para 1 entre as duas sintaxes.
+
+O que tende a ficar diferente, por natureza das linguagens:
+  - classes e metodos (Rust) viram structs e funcoes (C);
+  - propriedades proprias de cada elemento especial;
+  - a forma exata de abrir e fechar um bloco.
+
+A mesma tela, dos dois lados:
+
+  Rust                          C
+  ----------------------------  ----------------------------
+  let mut sidebar =             NAV(sidebar) {
+      Sidebar::default();           bloco(BLOCO_ESQUERDA);
+  sidebar.core.style... =           styleatt(.color = "...");
+      "...".to_owned();             tamanho(18, 100);
+  sidebar.children.push(...)        BUTTON(btn_config) { ... }
+                                }
+
+Nao e desistir do plano: e os dois serem iguais em tudo que a
+linguagem permite, e diferentes so onde ela obriga.
