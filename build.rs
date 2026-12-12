@@ -509,8 +509,8 @@ fn check_deps(c: &Ctx) -> bool {
         "Hamster_Window/Hamster_Paths.h",
         "Hamster_Window/Hamster_Paths.c",
         "Hamster_Window/Hamster_EntryPoint.c",
-        "Lib_Wolf/WolfStorm.h",
-        "Lib_Wolf/WolfStormBackend.c",
+        "WolfStorm/WolfStormSyntax.h",
+        "WolfStorm/ConexaoWolfStorm.rs",
     ];
 
     let mut missing = 0;
@@ -703,7 +703,7 @@ ETAPA 2 — WolfStorm (DSL → FrontEnd_*.txt)
  * Por padrao era sempre wolf.c; agora quem escolhe e o Anderson:
  *   1. variavel de ambiente VULKANFOX_SCREEN0=<arquivo.c>
  *   2. arquivo screen0.txt na raiz, com o caminho do .c na 1a linha
- *   3. padrao antigo: wolf.c (fallback Lib_Wolf/Screen_0.c)
+ *   3. padrao antigo: wolf.c (fallback wolf.c)
  * O caminho e relativo a raiz do projeto, sem caminho absoluto.
  */
 fn escolha_screen0(c: &Ctx) -> String {
@@ -724,7 +724,7 @@ fn escolha_screen0(c: &Ctx) -> String {
     if c.root.join("wolf.c").exists() {
         "wolf.c".to_string()
     } else {
-        "Lib_Wolf/Screen_0.c".to_string()
+        "wolf.c".to_string()
     }
 }
 
@@ -734,7 +734,7 @@ fn stage_wolf(c: &Ctx) -> bool {
     info(format!("Screen 0 main: {}", fonte_screen0));
 
     if !c.root.join(&fonte_screen0).exists() {
-        let screen_zero_source = c.root.join("Lib_Wolf/Screen_0.c").exists()
+        let screen_zero_source = c.root.join("wolf.c").exists()
             || c.root.join("Screen/0/FrontEnd/FrontEnd_Vulkan.txt").exists();
         if screen_zero_source {
             info("fonte escolhida ausente; usando preset alternativo da Screen/0");
@@ -995,7 +995,7 @@ fn build_screen(c: &Ctx, screens: &Path, id: usize, mode: &Mode) -> bool {
     let screen_dsl: &str = if id == 0 {
         &screen0_escolhida
     } else if id == 1 {
-        "Lib_Wolf/Screen_1.c"
+        "WolfStorm/Screen_1.c"
     } else {
         ""
     };
