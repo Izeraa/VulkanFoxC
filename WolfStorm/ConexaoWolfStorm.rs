@@ -16,7 +16,7 @@ Responsabilidades:
 
 USO:
 Este módulo é incluído pelo build.rs via:
-#[path = "Lib_Wolf/SyntaxWolfstorm.rs"]
+#[path = "WolfStorm/ConexaoWolfStorm.rs"]
 mod syntax_wolfstorm;
 ═══════════════════════════════════════════════════════════════════════
 */
@@ -141,7 +141,6 @@ pub fn compile_and_run_to(root: &Path, src_file: &str, output_dir: &Path) -> Res
         "-Wno-unused-parameter",
         "-O2",
         "-I.",
-        "-ILib_Wolf",
         "-Ibackend",
         "-ILibs",
     ]);

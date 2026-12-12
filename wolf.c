@@ -62,7 +62,7 @@ static int wolf_gravar(const char *dir, const char *nome, const char *texto)
 
 int main(int argc, char **argv)
 {
-    const char *out_dir = argc > 1 && argv[1][0] ? argv[1] : "Lib_Wolf/Output";
+    const char *out_dir = argc > 1 && argv[1][0] ? argv[1] : "WolfStorm/Output";
     WolfTree tree;
     DogHatResultado resultado = {0, 0, 0};
     char *frontend, *backend;
