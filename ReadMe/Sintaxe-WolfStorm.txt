@@ -1,0 +1,27 @@
+VULKANFOX — PRINCIPIO DA SINTAXE DO WOLFSTORM
+Registro feito em 2026-12-12, a partir da explicacao do Anderson.
+
+O WolfStorm e uma DSL um pouco baseada em HTML: elementos como
+HEAD, NAV e BUTTON, propriedades agrupadas em htmlatt, styleatt e
+scriptatt. A escrita deve ser simples para quem declara a tela:
+
+  NAV(sidebar) {
+      bloco(BLOCO_ESQUERDA);
+      styleatt(.background_color = "#1f2937", .color = "#f9fafb");
+      tamanho(18, 100);
+
+      BUTTON(btn_config) {
+          htmlatt(.text = "Configuracoes");
+          scriptatt(.onclick = "screen:1");
+          tamanho(16, 6);
+      }
+  }
+
+Ao mesmo tempo, a sintaxe deve continuar compativel, no possivel,
+com um backend classico como C ou Rust: por baixo dos blocos { },
+o que existe sao structs e campos comuns (Element, ElementCore,
+html/style/script), sem magia que um compilador classico nao
+entenda. E a mesma arvore nas duas versoes, so muda a sintaxe de
+superficie — por isso a traducao C <-> Rust e quase 1 para 1.
+
+Simples para quem escreve, classico para quem compila.
