@@ -318,7 +318,7 @@ const SCREEN_COUNT: usize = 2;
 const WOLF_FILES: &[&str] = &["FrontEnd_Vulkan.txt", "FrontEnd_Wayland.txt", "Style.txt"];
 const GHOST: &[&str] = &["ghost.vert", "ghost.frag", "ghost.textfrag"];
 const PRESETS: &[&str] = &["button.vert", "button.frag", "text.frag", "image.frag"];
-/// Shaders 3D soltos (um .spv por arquivo; fontes em WolfStormGLSL/shaders/3d/).
+/// Shaders 3D soltos (um .spv por arquivo; fontes em Creator/GLSL/shaders/3d/).
 const SHADERS_3D: &[&str] = &["mesh3d.vert", "unlit.frag"];
 const FONTS: &[&str] = &["Comfortaa-Bold.ttf", "Emoji.ttf"];
 const SCREEN_BACKEND: &[&str] = &["BackEnD.h", "Extras.h", "Basic.h", "DataRabbit.h"];
@@ -377,7 +377,13 @@ fn find_root() -> PathBuf {
 impl Ctx {
     fn new() -> Self {
         let root = find_root();
-        let glsl_dir = root.join("WolfStormGLSL");
+        // O criador de shaders mora em Creator/GLSL (igual ao Rust);
+        // WolfStormGLSL na raiz e o nome antigo, aceito como fallback.
+        let glsl_dir = if root.join("Creator/GLSL/Cargo.toml").exists() {
+            root.join("Creator/GLSL")
+        } else {
+            root.join("WolfStormGLSL")
+        };
         let output = root.join("Output");
         Ctx {
             backend: root.join("backend"),
@@ -521,27 +527,27 @@ fn check_deps(c: &Ctx) -> bool {
 }
 
 /* ===================================================================
-ETAPA 1 — WolfStormGLSL (Cargo + Naga) e shaders
+ETAPA 1 — Creator/GLSL (Cargo + Naga) e shaders
 =================================================================== */
 fn run_glsl(c: &Ctx) -> bool {
     if !c.glsl_dir.join("Cargo.toml").exists() {
-        warn("WolfStormGLSL/Cargo.toml não encontrado na raiz do projeto");
+        warn("Creator/GLSL/Cargo.toml não encontrado");
         return false;
     }
-    log("cargo run --release em WolfStormGLSL/ (Naga: GLSL → SPIR-V)");
+    log("cargo run --release em Creator/GLSL/ (Naga: GLSL → SPIR-V)");
     match Command::new("cargo")
         .args(["run", "--release"])
         .current_dir(&c.glsl_dir)
         .status()
     {
         Ok(s) if s.success() => {
-            info("WolfStormGLSL executado");
+            info("Creator/GLSL executado");
             true
         }
         _ => {
             // Naga é a rota preferida, mas os shaders desta etapa têm fallback
             // via glslangValidator; uma falha aqui não invalida o build da UI.
-            warn("WolfStormGLSL/Naga falhou; tentando os shaders pelo glslangValidator");
+            warn("Creator/GLSL/Naga falhou; tentando os shaders pelo glslangValidator");
             false
         }
     }
@@ -638,7 +644,7 @@ fn stage_shaders(c: &Ctx) -> bool {
     ok
 }
 
-/// Compila UM arquivo GLSL pelo modo arquivo do WolfStormGLSL (Naga).
+/// Compila UM arquivo GLSL pelo modo arquivo do Creator/GLSL (Naga).
 fn glsl_file_naga(c: &Ctx, src: &Path, dst: &Path) -> bool {
     matches!(
         Command::new("cargo")
@@ -1309,7 +1315,7 @@ fn opt_list(c: &Ctx) {
 }
 
 fn opt_glsl(c: &Ctx) {
-    section("Opção 11 — WolfStormGLSL (presets SPIR-V)");
+    section("Opção 11 — Creator/GLSL (presets SPIR-V)");
     run_glsl(c);
 }
 
@@ -1390,7 +1396,7 @@ fn show_menu() {
     println!("   8) ▶️  Executar um modo");
     println!("   9) 🧹 Limpar Output/");
     println!("  10) 📁 Listar outputs");
-    println!("  11) 🎨 WolfStormGLSL (presets SPIR-V)");
+    println!("  11) 🎨 Creator/GLSL (presets SPIR-V)");
     println!("  12) ➕ Nova Screen em um modo");
     println!("{BOLD}{MAGENTA}  DSL{NC}");
     println!("  16) 🐺 WolfStorm — escolher .c e gerar .txt");
