@@ -70,46 +70,59 @@ int main(int argc, char **argv)
 
     mkdir(out_dir, 0755);
 
-    /* ---- WolfStorm declara a Screen 0, em blocos { } ---- */
+    /* ---- WolfStorm declara a Screen 0, em blocos { } ----
+       Exemplo 2: menu principal de um jogo. */
     DIV(app) {
-        styleatt(.background_color = "#111827", .color = "#f9fafb");
+        styleatt(.background_color = "#0b1220", .color = "#f9fafb");
         tamanho(100, 100);
 
-        BUTTON(hamburguer) {
-            htmlatt(.text = "=");
-            styleatt(.background_color = "#374151", .color = "#f9fafb");
-            scriptatt(.onclick = "toggle_sidebar");
-            posicao(1, 1);
-            tamanho(10, 6);
+        HEAD(titulo) {
+            htmlatt(.text = "VulkanFox — Menu do Jogo");
+            styleatt(.background_color = "#1f2937", .color = "#f9fafb",
+                     .font_size = "4vh", .text_align = "center");
+            posicao(0, 0);
+            tamanho(100, 12);
         }
 
-        NAV(sidebar) {
-            bloco(BLOCO_ESQUERDA); /* vira hamburguer na esquerda */
-            styleatt(.background_color = "#1f2937", .color = "#f9fafb");
-            tamanho(18, 100);
+        MAIN(menu) {
+            styleatt(.background_color = "#111827", .color = "#f9fafb");
+            posicao(35, 25);
+            tamanho(30, 50);
+
+            BUTTON(btn_jogar) {
+                htmlatt(.text = "Jogar");
+                styleatt(.background_color = "#3b82f6", .color = "#ffffff",
+                         .font_size = "3vh");
+                scriptatt(.onclick = "screen:2");
+                posicao(40, 30);
+                tamanho(20, 8);
+            }
 
             BUTTON(btn_config) {
                 htmlatt(.text = "Configuracoes");
-                styleatt(.background_color = "#475569", .color = "#ffffff");
+                styleatt(.background_color = "#475569", .color = "#ffffff",
+                         .font_size = "3vh");
                 scriptatt(.onclick = "screen:1"); /* Screen 1: configuracao */
-                posicao(1, 10);
-                tamanho(16, 6);
+                posicao(40, 42);
+                tamanho(20, 8);
             }
 
             BUTTON(btn_fechar) {
                 htmlatt(.text = "Fechar");
-                styleatt(.background_color = "#ef777d", .color = "#ffffff");
+                styleatt(.background_color = "#ef777d", .color = "#ffffff",
+                         .font_size = "3vh");
                 scriptatt(.onclick = "window:close");
-                posicao(1, 18);
-                tamanho(16, 6);
+                posicao(40, 54);
+                tamanho(20, 8);
             }
         }
 
-        DIV(conteudo) {
-            htmlatt(.text = "Bem-vindo ao VulkanFox");
-            styleatt(.background_color = "#111827", .color = "#f9fafb");
-            posicao(20, 10);
-            tamanho(78, 80);
+        FOOTER(rodape) {
+            bloco(BLOCO_BAIXO);
+            htmlatt(.text = "Feito com WolfStorm em vw/vh");
+            styleatt(.background_color = "#1f2937", .color = "#cbd5e1");
+            posicao(0, 94);
+            tamanho(100, 6);
         }
     }
     wolf_syntax_montar(&tree);
@@ -131,7 +144,7 @@ int main(int argc, char **argv)
     erro |= wolf_gravar(out_dir, "FrontEnd_Vulkan.txt", frontend);
     erro |= wolf_gravar(out_dir, "FrontEnd_Wayland.txt",
                    "# Handlers de eventos da Screen 0 (exemplo wolf.c)\n"
-                   "hamburguer=toggle_sidebar\n"
+                   "btn_jogar=screen:2\n"
                    "btn_config=screen:1\n"
                    "btn_fechar=window:close\n");
     erro |= wolf_gravar(out_dir, "BatGalaxyGerado.h", backend);
