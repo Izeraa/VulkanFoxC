@@ -48,7 +48,7 @@ const UI_RUNTIME_NAME: &str = "Hamster";
 #[path = "Hamster_Window/SyntaxHamster.rs"]
 mod syntax_hamster;
 
-#[path = "Lib_Wolf/SyntaxWolfstorm.rs"]
+#[path = "WolfStorm/ConexaoWolfStorm.rs"]
 mod syntax_wolfstorm;
 
 #[path = "Hamster_Window/SyntaxWayland.rs"]
@@ -392,7 +392,7 @@ impl Ctx {
             shaders_src: root.join("shaders"),
             glsl_out: glsl_dir.join("output"),
             glsl_dir,
-            wolf_out: root.join("Lib_Wolf").join("Output"),
+            wolf_out: root.join("WolfStorm").join("Output"),
             stage: output.join(".stage"),
             output,
             root,
@@ -761,7 +761,7 @@ fn stage_wolf(c: &Ctx) -> bool {
         } else if *n == "Style.txt" {
             info("Style.txt ainda não declarado (opcional para esta tela)");
         } else {
-            warn(format!("{} não existe em Lib_Wolf/Output/", n));
+            warn(format!("{} não existe em WolfStorm/Output/", n));
             ok = false;
         }
     }
