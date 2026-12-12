@@ -151,7 +151,7 @@ static void gerar_elemento(const WolfNode *node, DogHatBuffer *out, size_t index
              (double)e->base.width.value, (double)e->base.height.value);
     doghat_buf_add(out, tmp);
     if (node->parent_id != NULL)
-        doghat_buf_addf(out, "layout_parent_id=%s\n", node->parent_id);
+        doghat_buf_add(out, "layout_parent_id=__window__\n");
 
     if (e->core.style.background_color != NULL)
         doghat_buf_addf(out, "background_color=%s\n", e->core.style.background_color);
