@@ -48,6 +48,18 @@ static void doghat_buf_addf(DogHatBuffer *b, const char *fmt, const char *value)
     doghat_buf_add(b, tmp);
 }
 
+
+/* Converte "#rrggbb" para "r,g,b,1" — formato que o Hamster le. */
+static int hex_para_rgba(const char *hex, char *out, size_t out_size)
+{
+    unsigned int r, g, b;
+    if (hex == NULL || hex[0] != '#' || strlen(hex) != 7) return 0;
+    if (sscanf(hex + 1, "%2x%2x%2x", &r, &g, &b) != 3) return 0;
+    snprintf(out, out_size, "%.3f,%.3f,%.3f,1",
+             r / 255.0, g / 255.0, b / 255.0);
+    return 1;
+}
+
 /* Preset de um elemento: o corpo do bloco [ELEMENT_i]. */
 static void gerar_elemento(const WolfNode *node, DogHatBuffer *out, size_t index)
 {
@@ -131,13 +143,37 @@ static void gerar_elemento(const WolfNode *node, DogHatBuffer *out, size_t index
     doghat_buf_add(out, tmp);
     snprintf(tmp, sizeof(tmp), "height=%gvh\n", (double)e->base.height.value);
     doghat_buf_add(out, tmp);
+    /* Chaves de layout que o Hamster le para resolver vw/vh. */
+    snprintf(tmp, sizeof(tmp),
+             "layout_x=%gvw\nlayout_y=%gvh\n"
+             "layout_width=%gvw\nlayout_height=%gvh\n",
+             (double)e->base.x.value, (double)e->base.y.value,
+             (double)e->base.width.value, (double)e->base.height.value);
+    doghat_buf_add(out, tmp);
+    if (node->parent_id != NULL)
+        doghat_buf_addf(out, "layout_parent_id=%s\n", node->parent_id);
 
     if (e->core.style.background_color != NULL)
         doghat_buf_addf(out, "background_color=%s\n", e->core.style.background_color);
     if (e->core.style.color != NULL)
         doghat_buf_addf(out, "color=%s\n", e->core.style.color);
-    snprintf(tmp, sizeof(tmp), "layer=%d\nvisible=%d\nopacity=%g\nz_index=%d\n",
-             e->base.layer, e->base.visible ? 1 : 0,
+    {
+        char rgba[64];
+        if (hex_para_rgba(e->core.style.background_color, rgba, sizeof(rgba)))
+            doghat_buf_addf(out, "bg_rgba=%s\n", rgba);
+        if (hex_para_rgba(e->core.style.color, rgba, sizeof(rgba)))
+            doghat_buf_addf(out, "fg_rgba=%s\n", rgba);
+    }
+    if (e->core.style.font_size != NULL)
+        doghat_buf_addf(out, "font_size=%s\n", e->core.style.font_size);
+    if (e->core.style.text_align != NULL)
+        doghat_buf_addf(out, "text_align=%s\n", e->core.style.text_align);
+    if (e->base.layer != 0) {
+        snprintf(tmp, sizeof(tmp), "layer=%d\n", e->base.layer);
+        doghat_buf_add(out, tmp);
+    }
+    snprintf(tmp, sizeof(tmp), "visible=%d\nopacity=%g\nz_index=%d\n",
+             e->base.visible ? 1 : 0,
              (double)e->base.opacity, e->base.z_index);
     doghat_buf_add(out, tmp);
     doghat_buf_add(out, "\n");
