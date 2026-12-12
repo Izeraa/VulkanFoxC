@@ -15,9 +15,9 @@ typedef struct {
     size_t len;
     size_t cap;
     int ok;
-} Buffer;
+} WolfStormBuffer;
 
-static void buf_add(Buffer *b, const char *text)
+static void wolfstorm_buf_add(WolfStormBuffer *b, const char *text)
 {
     size_t n;
     if (!b->ok || text == NULL) return;
@@ -35,15 +35,15 @@ static void buf_add(Buffer *b, const char *text)
     b->len += n;
 }
 
-static void buf_addf(Buffer *b, const char *fmt, const char *value)
+static void wolfstorm_wolfstorm_buf_addf(WolfStormBuffer *b, const char *fmt, const char *value)
 {
     char tmp[512];
     if (value == NULL) value = "";
     snprintf(tmp, sizeof(tmp), fmt, value);
-    buf_add(b, tmp);
+    wolfstorm_buf_add(b, tmp);
 }
 
-static void traduzir_no(const WolfNode *node, Buffer *out, size_t *counter)
+static void traduzir_no(const WolfNode *node, WolfStormBuffer *out, size_t *counter)
 {
     size_t index = (*counter)++;
     size_t i;
@@ -51,34 +51,34 @@ static void traduzir_no(const WolfNode *node, Buffer *out, size_t *counter)
     const Element *e = &node->element;
 
     snprintf(tmp, sizeof(tmp), "[ELEMENT_%zu]\n", index);
-    buf_add(out, tmp);
+    wolfstorm_buf_add(out, tmp);
     snprintf(tmp, sizeof(tmp), "parent_index=%d\n",
              node->parent_id == NULL ? -1 : 0);
-    buf_add(out, tmp);
-    buf_addf(out, "parent_id=%s\n", node->parent_id);
+    wolfstorm_buf_add(out, tmp);
+    wolfstorm_wolfstorm_buf_addf(out, "parent_id=%s\n", node->parent_id);
     snprintf(tmp, sizeof(tmp), "depth=%zu\n", node->depth);
-    buf_add(out, tmp);
+    wolfstorm_buf_add(out, tmp);
     snprintf(tmp, sizeof(tmp), "child_count=%zu\n", node->children_count);
-    buf_add(out, tmp);
+    wolfstorm_buf_add(out, tmp);
 
     /* Corpo do elemento (papel dos presets DogRock no Rust). */
-    buf_addf(out, "id=%s\n", e->core.id);
-    buf_addf(out, "tag=%s\n", element_tag_name(e->tag));
-    buf_addf(out, "label=%s\n", e->core.html.text);
-    if (e->core.html.href != NULL) buf_addf(out, "href=%s\n", e->core.html.href);
+    wolfstorm_wolfstorm_buf_addf(out, "id=%s\n", e->core.id);
+    wolfstorm_wolfstorm_buf_addf(out, "tag=%s\n", element_tag_name(e->tag));
+    wolfstorm_wolfstorm_buf_addf(out, "label=%s\n", e->core.html.text);
+    if (e->core.html.href != NULL) wolfstorm_wolfstorm_buf_addf(out, "href=%s\n", e->core.html.href);
     if (e->core.script.onclick != NULL)
-        buf_addf(out, "onclick=%s\n", e->core.script.onclick);
+        wolfstorm_wolfstorm_buf_addf(out, "onclick=%s\n", e->core.script.onclick);
     snprintf(tmp, sizeof(tmp), "width=%g%s\n", (double)e->base.width.value,
              length_unit_str(e->base.width));
-    buf_add(out, tmp);
+    wolfstorm_buf_add(out, tmp);
     snprintf(tmp, sizeof(tmp), "height=%g%s\n", (double)e->base.height.value,
              length_unit_str(e->base.height));
-    buf_add(out, tmp);
+    wolfstorm_buf_add(out, tmp);
     if (e->core.style.background_color != NULL)
-        buf_addf(out, "background_color=%s\n", e->core.style.background_color);
+        wolfstorm_wolfstorm_buf_addf(out, "background_color=%s\n", e->core.style.background_color);
     if (e->core.style.color != NULL)
-        buf_addf(out, "color=%s\n", e->core.style.color);
-    buf_add(out, "\n");
+        wolfstorm_wolfstorm_buf_addf(out, "color=%s\n", e->core.style.color);
+    wolfstorm_buf_add(out, "\n");
 
     for (i = 0; i < node->children_count; i++)
         traduzir_no(&node->children[i], out, counter);
@@ -86,7 +86,7 @@ static void traduzir_no(const WolfNode *node, Buffer *out, size_t *counter)
 
 char *wolfstorm_traduzir(const WolfTree *tree)
 {
-    Buffer out = {NULL, 0, 0, 1};
+    WolfStormBuffer out = {NULL, 0, 0, 1};
     size_t counter = 0;
     if (tree == NULL || tree->root == NULL) return NULL;
     traduzir_no(tree->root, &out, &counter);

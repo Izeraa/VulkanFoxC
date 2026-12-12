@@ -138,6 +138,9 @@ pub fn compile_and_run_to(root: &Path, src_file: &str, output_dir: &Path) -> Res
         "-ILib_Wolf",
         "-Ibackend",
         "-ILibs",
+        "-IWolfStorm",
+        "-ICreator/DogHat",
+        "-ICreator/BatGalaxy",
     ]);
     cmd.arg(&src_path);
     cmd.arg("-o").arg(&bin_path);
