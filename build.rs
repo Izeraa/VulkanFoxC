@@ -1019,6 +1019,45 @@ fn build_screen(c: &Ctx, screens: &Path, id: usize, mode: &Mode) -> bool {
             ok = false;
         }
     }
+    // BatGalaxy da tela: o DogHat gera a tabela de eventos
+    // (BatGalaxyGerado.h) junto do frontend; o Build conversa com
+    // ele e coloca no BackEnd da screen os dois arquivos:
+    //   BatGalaxyGerado.h  tabela id -> acao (gerado, nao editar)
+    //   BatGalaxy.c        liga a tabela ao runtime do BatGalaxy
+    {
+        let gerado_stage = generated_fe.join("BatGalaxyGerado.h");
+        let gerado_wolf = c.wolf_out.join("BatGalaxyGerado.h");
+        let destino_h = be.join("BatGalaxyGerado.h");
+        let copiou = (generated && copy_file(&gerado_stage, &destino_h, false))
+            || copy_file(&gerado_wolf, &destino_h, false);
+        if copiou {
+            let batgalaxy_c = format!(
+                "/*\n * ARQUIVO GERADO PELO BUILD — NAO EDITAR NA MAO.\n\
+                 * BatGalaxy da Screen/{id}: liga a tabela de eventos\n\
+                 * gerada pelo DogHat ao runtime do BatGalaxy.\n */\n\
+                 #include \"BatGalaxyGerado.h\"\n\n\
+                 void batgalaxy_screen_start(void)\n\
+                 {{\n    batgalaxy_start(batgalaxy_eventos,\
+                 BATGALAXY_EVENTOS_COUNT);\n}}\n",
+                id = id
+            );
+            match fs::write(be.join("BatGalaxy.c"), batgalaxy_c) {
+                Ok(()) => info(format!(
+                    "BatGalaxy da Screen/{}: BatGalaxyGerado.h + BatGalaxy.c no BackEnd",
+                    id
+                )),
+                Err(e) => {
+                    err(format!("BatGalaxy.c da Screen/{}: {}", id, e));
+                    ok = false;
+                }
+            }
+        } else {
+            warn(format!(
+                "Screen/{} sem BatGalaxyGerado.h (a fonte nao gerou eventos)",
+                id
+            ));
+        }
+    }
     copy_dir(&c.stage.join("shaders"), &fe.join("shaders"));
     if mode_has_3d(mode) {
         copy_dir(&c.stage.join("shaders3d"), &fe.join("shaders"));
