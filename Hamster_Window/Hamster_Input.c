@@ -235,6 +235,32 @@ void hw_input_dispatch_click(HwContext *ctx, int element_id) {
         }
     }
 
+    /* Acoes prontas do BatGalaxy declaradas no onclick:
+       window:close fecha, toggle_sidebar abre/fecha a sidebar. */
+    {
+        const char *acao = e->on_pointer_button[0] ? e->on_pointer_button
+                                                   : e->engine_action;
+        if (!strcmp(acao, "window:close")) {
+            hw_stop(ctx);
+            fprintf(stderr, "[input] window:close -> fechar\n");
+            return;
+        }
+        if (!strcmp(acao, "toggle_sidebar") ||
+            !strcmp(acao, "toggle_sidebar_right") ||
+            !strcmp(acao, "toggle_menu_baixo")) {
+            for (int i = 0; i < count; ++i) {
+                if (elements[i].tag == HW_TAG_SIDEBAR ||
+                    !strcmp(elements[i].id, "sidebar")) {
+                    hw_input_toggle_sidebar(ctx, i);
+                    elements[i].open = ui->sidebar_open_id == i;
+                    fprintf(stderr, "[input] %s -> sidebar %s\n", acao,
+                            elements[i].open ? "aberta" : "fechada");
+                    return;
+                }
+            }
+        }
+    }
+
     /* ✅ NOVO: Botões de navegação especiais */
     if (strcmp(e->id, "btn_home") == 0) {
         hw_go_to_home(ctx);

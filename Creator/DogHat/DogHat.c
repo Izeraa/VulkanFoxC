@@ -40,7 +40,7 @@ static void doghat_buf_add(DogHatBuffer *b, const char *text)
     b->len += n;
 }
 
-static void doghat_doghat_buf_addf(DogHatBuffer *b, const char *fmt, const char *value)
+static void doghat_buf_addf(DogHatBuffer *b, const char *fmt, const char *value)
 {
     char tmp[512];
     if (value == NULL) value = "";
@@ -59,20 +59,25 @@ static void gerar_elemento(const WolfNode *node, DogHatBuffer *out, size_t index
     snprintf(tmp, sizeof(tmp), "parent_index=%d\n",
              node->parent_id == NULL ? -1 : 0);
     doghat_buf_add(out, tmp);
-    doghat_doghat_buf_addf(out, "parent_id=%s\n", node->parent_id);
+    doghat_buf_addf(out, "parent_id=%s\n", node->parent_id);
     snprintf(tmp, sizeof(tmp), "depth=%zu\n", node->depth);
     doghat_buf_add(out, tmp);
     snprintf(tmp, sizeof(tmp), "child_count=%zu\n", node->children_count);
     doghat_buf_add(out, tmp);
 
-    doghat_doghat_buf_addf(out, "id=%s\n", e->core.id);
-    doghat_doghat_buf_addf(out, "tag=%s\n", element_tag_name(e->tag));
-    doghat_doghat_buf_addf(out, "label=%s\n", e->core.html.text);
-    if (e->core.html.href != NULL) doghat_doghat_buf_addf(out, "href=%s\n", e->core.html.href);
-    if (e->core.script.onclick != NULL)
-        doghat_doghat_buf_addf(out, "onclick=%s\n", e->core.script.onclick);
+    doghat_buf_addf(out, "id=%s\n", e->core.id);
+    doghat_buf_addf(out, "tag=%s\n", element_tag_name(e->tag));
+    doghat_buf_addf(out, "label=%s\n", e->core.html.text);
+    if (e->core.html.href != NULL) doghat_buf_addf(out, "href=%s\n", e->core.html.href);
+    if (e->core.script.onclick != NULL) {
+        /* onclick e a declaracao; on_pointer_button e engine_action
+           sao as chaves que o Hamster le hoje. As tres, mesmo valor. */
+        doghat_buf_addf(out, "onclick=%s\n", e->core.script.onclick);
+        doghat_buf_addf(out, "on_pointer_button=%s\n", e->core.script.onclick);
+        doghat_buf_addf(out, "engine_action=%s\n", e->core.script.onclick);
+    }
     if (e->bloco != BLOCO_NENHUM)
-        doghat_doghat_buf_addf(out, "bloco=%s\n", bloco_responsivo_nome(e->bloco));
+        doghat_buf_addf(out, "bloco=%s\n", bloco_responsivo_nome(e->bloco));
 
     /* Lei vw/vh: x/largura em vw, y/altura em vh. */
     snprintf(tmp, sizeof(tmp), "x=%gvw\n", (double)e->base.x.value);
@@ -85,9 +90,9 @@ static void gerar_elemento(const WolfNode *node, DogHatBuffer *out, size_t index
     doghat_buf_add(out, tmp);
 
     if (e->core.style.background_color != NULL)
-        doghat_doghat_buf_addf(out, "background_color=%s\n", e->core.style.background_color);
+        doghat_buf_addf(out, "background_color=%s\n", e->core.style.background_color);
     if (e->core.style.color != NULL)
-        doghat_doghat_buf_addf(out, "color=%s\n", e->core.style.color);
+        doghat_buf_addf(out, "color=%s\n", e->core.style.color);
     snprintf(tmp, sizeof(tmp), "layer=%d\nvisible=%d\nopacity=%g\nz_index=%d\n",
              e->base.layer, e->base.visible ? 1 : 0,
              (double)e->base.opacity, e->base.z_index);
