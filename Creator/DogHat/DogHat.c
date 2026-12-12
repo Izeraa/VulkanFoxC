@@ -76,6 +76,49 @@ static void gerar_elemento(const WolfNode *node, DogHatBuffer *out, size_t index
         doghat_buf_addf(out, "on_pointer_button=%s\n", e->core.script.onclick);
         doghat_buf_addf(out, "engine_action=%s\n", e->core.script.onclick);
     }
+    /* Dock (paineis tipo Photoshop): chaves que o Hamster le. */
+    if (e->dock.region != DOCK_NONE || e->tag == ELEMENT_DOCKAREA ||
+        e->tag == ELEMENT_DOCKPANEL) {
+        static const char *regioes[] = { "", "top", "bottom", "left",
+            "right", "center", "top", "bottom", "special" };
+        char tmp[128];
+        doghat_buf_add(out, "dock_enabled=true\n");
+        if (e->dock.region != DOCK_NONE)
+            doghat_buf_addf(out, "dock_region=%s\n", regioes[e->dock.region]);
+        doghat_buf_addf(out, "dock_orientation=%s\n",
+                        e->dock.orientation == DOCK_VERTICAL ? "vertical"
+                                                             : "horizontal");
+        if (e->dock.dock_parent != NULL)
+            doghat_buf_addf(out, "dock_target_area=%s\n", e->dock.dock_parent);
+        snprintf(tmp, sizeof(tmp), "dock_movable=%s\n",
+                 e->dock.dock_draggable ? "true" : "false");
+        doghat_buf_add(out, tmp);
+        snprintf(tmp, sizeof(tmp), "dock_resizable=%s\n",
+                 e->dock.dock_resizable ? "true" : "false");
+        doghat_buf_add(out, tmp);
+        snprintf(tmp, sizeof(tmp), "dock_accepts_panels=%s\n",
+                 e->tag == ELEMENT_DOCKAREA ? "true" : "false");
+        doghat_buf_add(out, tmp);
+        if (e->dock.dock_size > 0) {
+            snprintf(tmp, sizeof(tmp), "dock_width=%g\ndock_height=%g\n",
+                     (double)e->dock.dock_size, (double)e->dock.dock_size);
+            doghat_buf_add(out, tmp);
+        }
+        if (e->dock.dock_min_size > 0) {
+            snprintf(tmp, sizeof(tmp),
+                     "dock_min_width=%g\ndock_min_height=%g\n",
+                     (double)e->dock.dock_min_size,
+                     (double)e->dock.dock_min_size);
+            doghat_buf_add(out, tmp);
+        }
+        if (e->dock.dock_max_size > 0) {
+            snprintf(tmp, sizeof(tmp),
+                     "dock_max_width=%g\ndock_max_height=%g\n",
+                     (double)e->dock.dock_max_size,
+                     (double)e->dock.dock_max_size);
+            doghat_buf_add(out, tmp);
+        }
+    }
     if (e->bloco != BLOCO_NENHUM)
         doghat_buf_addf(out, "bloco=%s\n", bloco_responsivo_nome(e->bloco));
 

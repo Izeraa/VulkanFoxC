@@ -38,7 +38,7 @@ static inline BaseElement base_element_default(void)
 }
 
 typedef enum {
-    ELEMENT_DIV, ELEMENT_SPAN, ELEMENT_HEAD, ELEMENT_FOOT, ELEMENT_HEADER, ELEMENT_FOOTER, ELEMENT_MAIN, ELEMENT_SECTION, ELEMENT_ARTICLE, ELEMENT_ASIDE, ELEMENT_NAV, ELEMENT_H1, ELEMENT_H2, ELEMENT_H3, ELEMENT_H4, ELEMENT_H5, ELEMENT_H6, ELEMENT_P, ELEMENT_BR, ELEMENT_HR, ELEMENT_UL, ELEMENT_OL, ELEMENT_LI, ELEMENT_DL, ELEMENT_DT, ELEMENT_DD, ELEMENT_TABLE, ELEMENT_TR, ELEMENT_TD, ELEMENT_TH, ELEMENT_FORM, ELEMENT_INPUT, ELEMENT_TEXTAREA, ELEMENT_SELECT, ELEMENT_OPTION, ELEMENT_BUTTON, ELEMENT_LABEL, ELEMENT_A, ELEMENT_IMG, ELEMENT_VIDEO, ELEMENT_AUDIO, ELEMENT_CANVAS, ELEMENT_SVG, ELEMENT_FIGURE, ELEMENT_FIGCAPTION, ELEMENT_BLOCKQUOTE, ELEMENT_PRE, ELEMENT_CODE, ELEMENT_EM, ELEMENT_STRONG, ELEMENT_SMALL, ELEMENT_SUB, ELEMENT_SUP, ELEMENT_I, ELEMENT_B, ELEMENT_U, ELEMENT_S, ELEMENT_MARK, ELEMENT_ABBR, ELEMENT_CITE, ELEMENT_Q, ELEMENT_TIME, ELEMENT_PROGRESS, ELEMENT_METER, ELEMENT_DETAILS, ELEMENT_SUMMARY, ELEMENT_DIALOG, ELEMENT_IFRAME,
+    ELEMENT_DIV, ELEMENT_SPAN, ELEMENT_HEAD, ELEMENT_FOOT, ELEMENT_HEADER, ELEMENT_FOOTER, ELEMENT_MAIN, ELEMENT_SECTION, ELEMENT_ARTICLE, ELEMENT_ASIDE, ELEMENT_NAV, ELEMENT_H1, ELEMENT_H2, ELEMENT_H3, ELEMENT_H4, ELEMENT_H5, ELEMENT_H6, ELEMENT_P, ELEMENT_BR, ELEMENT_HR, ELEMENT_UL, ELEMENT_OL, ELEMENT_LI, ELEMENT_DL, ELEMENT_DT, ELEMENT_DD, ELEMENT_TABLE, ELEMENT_TR, ELEMENT_TD, ELEMENT_TH, ELEMENT_FORM, ELEMENT_INPUT, ELEMENT_TEXTAREA, ELEMENT_SELECT, ELEMENT_OPTION, ELEMENT_BUTTON, ELEMENT_LABEL, ELEMENT_A, ELEMENT_IMG, ELEMENT_VIDEO, ELEMENT_AUDIO, ELEMENT_CANVAS, ELEMENT_SVG, ELEMENT_FIGURE, ELEMENT_FIGCAPTION, ELEMENT_BLOCKQUOTE, ELEMENT_PRE, ELEMENT_CODE, ELEMENT_EM, ELEMENT_STRONG, ELEMENT_SMALL, ELEMENT_SUB, ELEMENT_SUP, ELEMENT_I, ELEMENT_B, ELEMENT_U, ELEMENT_S, ELEMENT_MARK, ELEMENT_ABBR, ELEMENT_CITE, ELEMENT_Q, ELEMENT_TIME, ELEMENT_PROGRESS, ELEMENT_METER, ELEMENT_DETAILS, ELEMENT_SUMMARY, ELEMENT_DIALOG, ELEMENT_IFRAME, ELEMENT_DOCKAREA, ELEMENT_DOCKPANEL,
     ELEMENT_COUNT
 } ElementTag;
 
@@ -70,11 +70,12 @@ struct Element {
     ElementCore core;
     BaseElement base;
     BlocoResponsivo bloco;
+    DockAttributes dock; /* paineis tipo Photoshop (FoxDock) */
 };
 
 static inline const char *element_tag_name(ElementTag tag)
 {
-    static const char *names[] = { "div", "span", "head", "foot", "header", "footer", "main", "section", "article", "aside", "nav", "h1", "h2", "h3", "h4", "h5", "h6", "p", "br", "hr", "ul", "ol", "li", "dl", "dt", "dd", "table", "tr", "td", "th", "form", "input", "textarea", "select", "option", "button", "label", "a", "img", "video", "audio", "canvas", "svg", "figure", "figcaption", "blockquote", "pre", "code", "em", "strong", "small", "sub", "sup", "i", "b", "u", "s", "mark", "abbr", "cite", "q", "time", "progress", "meter", "details", "summary", "dialog", "iframe" };
+    static const char *names[] = { "div", "span", "head", "foot", "header", "footer", "main", "section", "article", "aside", "nav", "h1", "h2", "h3", "h4", "h5", "h6", "p", "br", "hr", "ul", "ol", "li", "dl", "dt", "dd", "table", "tr", "td", "th", "form", "input", "textarea", "select", "option", "button", "label", "a", "img", "video", "audio", "canvas", "svg", "figure", "figcaption", "blockquote", "pre", "code", "em", "strong", "small", "sub", "sup", "i", "b", "u", "s", "mark", "abbr", "cite", "q", "time", "progress", "meter", "details", "summary", "dialog", "iframe", "dockarea", "dockpanel" };
     if (tag < 0 || tag >= ELEMENT_COUNT) return "div";
     return names[tag];
 }

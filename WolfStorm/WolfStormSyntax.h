@@ -108,6 +108,7 @@ static inline void wolf_syntax_montar(WolfTree *tree)
 #define htmlatt(...)   (_atual->elemento.core.html = (HtmlAttributes){__VA_ARGS__})
 #define styleatt(...)  (_atual->elemento.core.style = (StyleAttributes){__VA_ARGS__})
 #define scriptatt(...) (_atual->elemento.core.script = (ScriptAttributes){__VA_ARGS__})
+#define dockatt(...)   (_atual->elemento.dock = (DockAttributes){__VA_ARGS__})
 
 /* Lei vw/vh: largura/x em vw, altura/y em vh. */
 #define tamanho(largura_vw, altura_vh)                                       \
@@ -148,5 +149,7 @@ static inline void wolf_syntax_montar(WolfTree *tree)
 #define A(nome)       WOLF_ELEMENTO(ELEMENT_A, nome)
 #define IMG(nome)     WOLF_ELEMENTO(ELEMENT_IMG, nome)
 #define CANVAS(nome)  WOLF_ELEMENTO(ELEMENT_CANVAS, nome)
+#define DOCKAREA(nome)  WOLF_ELEMENTO(ELEMENT_DOCKAREA, nome)
+#define DOCKPANEL(nome) WOLF_ELEMENTO(ELEMENT_DOCKPANEL, nome)
 
 #endif /* WOLFSTORM_SYNTAX_H */
