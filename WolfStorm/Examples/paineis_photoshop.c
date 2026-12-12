@@ -209,6 +209,12 @@ int main(int argc, char **argv)
     assert(strstr(frontend, "dock_accepts_panels=true") != NULL);
 
     erro |= gravar(out_dir, "FrontEnd_Vulkan.txt", frontend);
+    erro |= gravar(out_dir, "FrontEnd_Wayland.txt",
+                   "# Handlers de eventos dos paineis\n"
+                   "btn_fechar=window:close\n"
+                   "btn_ferramentas=toggle_sidebar\n"
+                   "btn_camadas=toggle_sidebar_right\n"
+                   "btn_menu_baixo=toggle_menu_baixo\n");
     erro |= gravar(out_dir, "BatGalaxyGerado.h", backend);
 
     free(frontend);

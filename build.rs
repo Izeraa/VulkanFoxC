@@ -534,7 +534,7 @@ fn run_glsl(c: &Ctx) -> bool {
         warn("Creator/GLSL/Cargo.toml não encontrado");
         return false;
     }
-    log("cargo run --release em Creator/GLSL/ (Naga: GLSL → SPIR-V)");
+    log(format!("cargo run --release em {}/ (Naga: GLSL → SPIR-V)", c.glsl_dir.display()));
     match Command::new("cargo")
         .args(["run", "--release"])
         .current_dir(&c.glsl_dir)
