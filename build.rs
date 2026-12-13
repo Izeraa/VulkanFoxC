@@ -771,6 +771,43 @@ fn stage_wolf(c: &Ctx) -> bool {
 /* ===================================================================
 ETAPA 3 — Wayland (xdg-shell)
 =================================================================== */
+
+/* BatGalaxy: gera BatGalaxy.h + BatGalaxy.c em Creator/BatGalaxy/Output/
+   e compila BatGalaxy.bin para o Output do modo (ideia do Anderson,
+   igual ao Rust: tabela gerada compilada e carregada em runtime). */
+fn stage_batgalaxy(c: &Ctx) -> bool {
+    section("BatGalaxy: gerando tabela e BatGalaxy.bin");
+    let out_dir = c.root.join("Creator/BatGalaxy/Output");
+    if !mkdir(&out_dir) { return false; }
+    let gerado = c.wolf_out.join("BatGalaxyGerado.h");
+    if !gerado.exists() {
+        warn("BatGalaxyGerado.h nao existe em WolfStorm/Output/".to_string());
+        return false;
+    }
+    let ok_h = copy_file(&gerado, &out_dir.join("BatGalaxy.h"), true);
+    let conteudo_c = "/* GERADO PELO BUILD - NAO EDITAR NA MAO. */\n#include \"BatGalaxy.h\"\n\nvoid batgalaxy_screen_start(void) {\n    batgalaxy_start(batgalaxy_eventos, BATGALAXY_EVENTOS_COUNT);\n}\n";
+    let ok_c = std::fs::write(out_dir.join("BatGalaxy.c"), conteudo_c).is_ok();
+    if ok_h && ok_c {
+        info("Creator/BatGalaxy/Output/BatGalaxy.h + BatGalaxy.c gerados".to_string());
+    }
+    let bin = c.stage.join("BatGalaxy.bin");
+    let status = std::process::Command::new("gcc")
+        .args(["-std=c11", "-O2", "-fPIC", "-shared"])
+        .arg(format!("-I{}", c.root.join("Creator/BatGalaxy").display()))
+        .arg(format!("-I{}", out_dir.display()))
+        .arg(c.root.join("Creator/BatGalaxy/BatGalaxy.c"))
+        .arg(out_dir.join("BatGalaxy.c"))
+        .arg("-o").arg(&bin)
+        .status();
+    match status {
+        Ok(st) if st.success() && bin.exists() => {
+            info("BatGalaxy.bin compilado".to_string());
+            true
+        }
+        _ => { err("falha compilando BatGalaxy.bin".to_string()); false }
+    }
+}
+
 fn stage_protocol(c: &Ctx) -> bool {
     section("Wayland: protocolo xdg-shell");
 
@@ -907,6 +944,7 @@ fn prepare(c: &Ctx) {
     step("shaders", || stage_shaders(c));
     step("shaders 3D", || stage_shaders_3d(c));
     step("WolfStorm (FrontEnd_*.txt)", || stage_wolf(c));
+    step("BatGalaxy (BatGalaxy.bin)", || stage_batgalaxy(c));
     step("protocolo Wayland", || stage_protocol(c));
     step("backend (.h)", || stage_backend(c));
     c.prepared.set(true);
@@ -1094,7 +1132,7 @@ fn assemble(c: &Ctx, m: &Mode) {
     step(&tag("pasta do output"), || mkdir(&out));
 
     step(&tag("binários (VulkanFox.bin)"), || {
-        copy_file(&c.stage.join("VulkanFox.bin"), &out.join("VulkanFox.bin"), true)
+        { let a = copy_file(&c.stage.join("VulkanFox.bin"), &out.join("VulkanFox.bin"), true); let b = copy_file(&c.stage.join("BatGalaxy.bin"), &out.join("BatGalaxy.bin"), false); a && b }
     });
 
     if m.resources.is_empty() || m.resources.contains(&"TurtleBackend.bin") {
