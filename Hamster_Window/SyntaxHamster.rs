@@ -132,6 +132,8 @@ pub fn compile_engine(root: &Path, dest_bin: &Path, enable_gltf: bool) -> Result
     cmd.arg(format!("-I{}", hw.display()));
     cmd.arg(format!("-I{}", root.join("Libs").display()));
     cmd.arg(format!("-I{}", root.join("backend").display()));
+    cmd.arg(format!("-I{}", root.join("Creator/BatGalaxy").display()));
+    cmd.arg(root.join("Creator/BatGalaxy/BatGalaxy.c"));
 
     let mut sources_compiled = Vec::new();
     for src in HAMSTER_SOURCES {

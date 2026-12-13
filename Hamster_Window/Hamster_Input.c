@@ -29,6 +29,7 @@ Dependências:
 //	###################################################################
 
 #include "Hamster_Input.h"
+#include "BatGalaxy.h"
 #include "Hamster_Input_internal.h"
 #include "Hamster_Window.h"
 #include "Hamster_Parse.h"
@@ -158,6 +159,8 @@ static bool hw_input_dispatch_screen_action_(HwContext *ctx, const char *action)
     return true;
 }
 
+static BatGalaxyState batgalaxy_estado;
+
 void hw_input_dispatch_click(HwContext *ctx, int element_id) {
     if (!ctx || element_id < 0) return;
     HwElement *elements = hw_context_get_elements(ctx);
@@ -240,6 +243,10 @@ void hw_input_dispatch_click(HwContext *ctx, int element_id) {
     {
         const char *acao = e->on_pointer_button[0] ? e->on_pointer_button
                                                    : e->engine_action;
+        /* O BatGalaxy decide a resposta; o Hamster executa. */
+        if (acao[0] && batgalaxy_dispatch(&batgalaxy_estado, acao))
+            fprintf(stderr, "[batgalaxy] %s -> %s\n", e->id, acao);
+        if (batgalaxy_estado.should_close) { hw_stop(ctx); return; }
         if (!strcmp(acao, "window:close")) {
             hw_stop(ctx);
             fprintf(stderr, "[input] window:close -> fechar\n");
