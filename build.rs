@@ -1116,6 +1116,13 @@ fn build_screen(c: &Ctx, screens: &Path, id: usize, mode: &Mode) -> bool {
 
 fn assemble(c: &Ctx, m: &Mode) {
     let out = c.output.join(m.dir);
+    if mode_has_3d(m) {
+        // 3D/3DMAX: worlds/ (fases e cenarios) e assets/ (malhas,
+        // bitmaps, modelos prontos) nascem no build, nao no repo.
+        mkdir(&out.join("worlds"));
+        mkdir(&out.join("assets"));
+        info(format!("{}: worlds/ e assets/ criados", m.dir));
+    }
     log(format!("montando {}", out.display()));
 
     let tag = |what: &str| format!("{}: {}", m.dir, what);
